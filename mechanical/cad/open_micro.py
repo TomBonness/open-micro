@@ -102,7 +102,7 @@ def plate() -> cq.Workplane:
         elif control["name"] == "touch":
             result = result.cut(at(cq.Workplane("XY").circle(7.15).extrude(thickness + 2.0), x, y, -1.0))
         elif control["name"] == "encoder":
-            result = result.cut(at(cq.Workplane("XY").circle(3.6).extrude(thickness + 2.0), x, y, -1.0))
+            result = result.cut(at(cq.Workplane("XY").box(14.0, 14.0, thickness + 2.0), x, y, thickness / 2))
         elif control["name"] == "joystick":
             result = result.cut(at(cq.Workplane("XY").circle(4.5).extrude(thickness + 2.0), x, y, -1.0))
     hole_diameter = FASTENERS["plate_head_clearance"]
@@ -117,18 +117,36 @@ def encoder_knob() -> cq.Workplane:
     dish = cq.Workplane("XY").workplane(offset=height - 1.2).circle(2.0).workplane(offset=2.2).circle(8.0).loft(combine=True)
     result = result.cut(dish)
     socket_x = 2.059
-    d_socket = cq.Workplane("XY").moveTo(-socket_x, 2.25).threePointArc((0, -3.05), (socket_x, 2.25)).lineTo(-socket_x, 2.25).close().extrude(9.5)
-    result = result.cut(d_socket)
-    return result
+    d_socket = (
+        cq.Workplane("XY")
+        .moveTo(-socket_x, 2.25)
+        .threePointArc((0, -3.05), (socket_x, 2.25))
+        .lineTo(-socket_x, 2.25)
+        .close()
+        .extrude(11.8)
+        .translate((0, 0, -0.1))
+    )
+    bushing_counterbore = cq.Workplane("XY").circle(3.7).extrude(2.5).translate((0, 0, -0.1))
+    return result.cut(d_socket.union(bushing_counterbore))
 
 
 def joystick_cap() -> cq.Workplane:
-    height = 5.5
-    result = cq.Workplane("XY").circle(7.5).extrude(height)
-    dish = cq.Workplane("XY").workplane(offset=height - 1.0).circle(1.5).workplane(offset=2.0).circle(6.5).loft(combine=True)
+    hub_height = 4.0
+    cap_height = 5.5
+    hub = cq.Workplane("XY").circle(4.2).extrude(hub_height)
+    cap = cq.Workplane("XY").circle(7.5).extrude(cap_height).translate((0, 0, hub_height))
+    result = hub.union(cap)
+    dish = (
+        cq.Workplane("XY")
+        .workplane(offset=hub_height + cap_height - 1.0)
+        .circle(1.5)
+        .workplane(offset=2.0)
+        .circle(6.5)
+        .loft(combine=True)
+    )
     result = result.cut(dish)
-    socket = cq.Workplane("XY").rect(3.9, 3.9).extrude(3.2).translate((0, 0, -0.1))
-    key = cq.Workplane("XY").rect(1.2, 5.0).extrude(3.2).translate((0, 0, -0.1))
+    socket = cq.Workplane("XY").rect(3.9, 3.9).extrude(4.4).translate((0, 0, -0.1))
+    key = cq.Workplane("XY").rect(1.2, 5.0).extrude(4.4).translate((0, 0, -0.1))
     return result.cut(socket.union(key))
 
 

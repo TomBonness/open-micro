@@ -5,6 +5,7 @@
     "width_mm": 91.5,
     "height_mm": 91.5,
     "thickness_mm": 1.6,
+    "corner_radius_mm": 8.75,
     "stackup": "JLC04161H-7628",
     "layers": 4,
     "usb_diff_impedance_ohm": 90,

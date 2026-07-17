@@ -38,14 +38,14 @@ def lofted_cap(width: float, depth: float) -> cq.Workplane:
     )
     dish = cq.Workplane("XY").workplane(offset=CAP_HEIGHT - 0.75).circle(2.5).workplane(offset=2.0).circle(7.0).loft(combine=True)
     result = result.cut(dish)
-    cavity = rounded_box(width - 4.0, depth - 4.0, 5.8, 1.3).translate((0, 0, 0.8))
+    cavity = rounded_box(width - 3.0, depth - 3.0, 6.7, 0.8).translate((0, 0, -0.1))
     return result.cut(cavity)
 
 
 def stem_socket(x: float = 0.0, y: float = 0.0, cross: float = STEM_CROSS, arm: float = STEM_ARM) -> tuple[cq.Workplane, cq.Workplane]:
-    boss = cq.Workplane("XY").circle(3.25).extrude(5.0).translate((x, y, 0.7))
-    horizontal = cq.Workplane("XY").rect(cross, arm).extrude(4.4).translate((x, y, 0.5))
-    vertical = cq.Workplane("XY").rect(arm, cross).extrude(4.4).translate((x, y, 0.5))
+    boss = cq.Workplane("XY").circle(3.25).extrude(4.2).translate((x, y, 2.8))
+    horizontal = cq.Workplane("XY").rect(cross, arm).extrude(4.6).translate((x, y, 1.8))
+    vertical = cq.Workplane("XY").rect(arm, cross).extrude(4.6).translate((x, y, 1.8))
     return boss, horizontal.union(vertical)
 
 
@@ -58,7 +58,7 @@ def keycap(units: float = 1.0, stem_cross: float = STEM_CROSS, stem_arm: float =
         boss, socket = stem_socket(x, y, stem_cross, stem_arm)
         result = result.union(boss).cut(socket)
     for x in (-1, 1):
-        rib = cq.Workplane("XY").box(3.2, 0.8, 3.0, centered=(True, True, False)).translate((x * 4.5, 0, 0.8))
+        rib = cq.Workplane("XY").box(4.5, 0.8, 3.5, centered=(True, True, False)).translate((x * 4.8, 0, 2.8))
         result = result.union(rib)
     return result
 
@@ -127,8 +127,10 @@ def fit_coupon() -> cq.Workplane:
     crosses = FIT["coupon_candidates_mm"]
     for index, (cross, arm) in enumerate(crosses):
         x = -28.0 + index * 14.0
-        boss, socket = stem_socket(x, 0.0, cross, arm)
-        result = result.union(boss).cut(socket)
+        boss = cq.Workplane("XY").circle(3.25).extrude(5.0).translate((x, 0.0, 2.0))
+        horizontal = cq.Workplane("XY").rect(cross, arm).extrude(4.5).translate((x, 0.0, 2.6))
+        vertical = cq.Workplane("XY").rect(arm, cross).extrude(4.5).translate((x, 0.0, 2.6))
+        result = result.union(boss).cut(horizontal.union(vertical))
     for index, gap in enumerate(FIT["clearance_slots_mm"]):
         x = -22.5 + index * 15.0
         slot = cq.Workplane("XY").box(gap, 5.0, 2.2).translate((x, 9.5, 1.0))

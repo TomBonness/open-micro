@@ -230,15 +230,18 @@ pcb_center = [pcb["origin"][axis] + pcb["size"][axis] / 2 for axis in range(3)]
 require(all(close(value, 48.0) for value in pcb_center[:2]), "PCB is not centered in enclosure")
 require(close(pcb["origin"][0], (enclosure["width"] - pcb["size"][0]) / 2), "PCB side clearance differs")
 require(close(pcb["origin"][1], (enclosure["depth"] - pcb["size"][1]) / 2), "PCB front/rear clearance differs")
+require(close(pcb["corner_radius"], 8.75), "PCB corner radius differs")
 
 component_envelopes = {item["name"]: item for item in LAYOUT["component_envelopes"]}
 expected_envelopes = {
-    "PCB": ([48.0, 48.0, 10.2], [91.5, 91.5, 1.6]),
-    "E73 module": ([66.25, 85.75, 8.2], [13.0, 18.0, 2.4]),
-    "USB-C receptacle": ([48.0, 92.5, 7.7], [9.0, 7.0, 3.4]),
-    "power switch": ([8.0, 88.0, 12.0], [7.0, 3.5, 2.8]),
-    "bottom reset switch": ([7.0, 91.0, 8.15], [4.7, 4.7, 2.5]),
-    "USB ESD array": ([43.0, 83.0, 8.8], [3.0, 3.0, 1.2]),
+    "PCB": ([48.0, 48.0, 11.7], [91.5, 91.5, 1.6]),
+    "E73 module": ([66.25, 85.75, 9.7], [13.0, 18.0, 2.4]),
+    "USB-C receptacle": ([48.0, 92.5, 9.2], [9.0, 7.0, 3.4]),
+    "power switch": ([8.0, 88.0, 9.9], [7.7, 5.0, 2.0]),
+    "bottom reset switch": ([6.0, 31.0, 9.65], [4.7, 4.7, 2.5]),
+    "battery connector": ([89.5, 47.5, 8.4], [8.0, 5.0, 5.0]),
+    "USB ESD array": ([43.0, 83.0, 10.3], [3.0, 3.0, 1.2]),
+    "boost output capacitor": ([89.0, 90.0, 13.3], [3.2, 1.6, 1.6]),
 }
 for name, (center, size) in expected_envelopes.items():
     require(component_envelopes[name]["center"] == center and component_envelopes[name]["size"] == size, f"component envelope differs: {name}")
@@ -253,16 +256,28 @@ for process in ("printed", "cnc"):
     require(all(cavity > part for cavity, part in zip(cavity_size, LAYOUT["battery"]["part_size"][:2])), f"{process} battery cavity has no insertion clearance")
 minimum_gap = LAYOUT["clearance_checks"]["general_printed"]
 mx_socket = LAYOUT["mx_socket"]
-require(mx_socket["body_size"] == [15.6, 5.6] and mx_socket["rotation_deg"] == 270.0, "MX socket envelope differs")
-socket_width, socket_depth = mx_socket["body_size"]
-if int(mx_socket["rotation_deg"]) % 180 == 90:
-    socket_width, socket_depth = socket_depth, socket_width
+require(
+    mx_socket["body_size"] == [16.05, 5.89]
+    and mx_socket["body_offset"] == [0.61, -3.805]
+    and close(mx_socket["body_corner_radius"], 1.2)
+    and close(mx_socket["height"], 1.8),
+    "MX socket envelope differs",
+)
 module = component_envelopes["E73 module"]
 module_rectangle = (*module["center"][:2], *module["size"][:2])
-socket_margins = {
-    control["name"]: rectangle_gap(module_rectangle, (*control["center"], socket_width, socket_depth))
-    for control in mx_controls
-}
+socket_margins = {}
+for control in mx_controls:
+    rotation = math.radians(-control.get("socket_rotation_deg", 0))
+    offset_x, offset_y = mx_socket["body_offset"]
+    center_x = control["center"][0] + offset_x * math.cos(rotation) - offset_y * math.sin(rotation)
+    center_y = control["center"][1] + offset_x * math.sin(rotation) + offset_y * math.cos(rotation)
+    socket_width, socket_depth = mx_socket["body_size"]
+    if int(control.get("socket_rotation_deg", 0)) % 180 == 90:
+        socket_width, socket_depth = socket_depth, socket_width
+    socket_margins[control["name"]] = rectangle_gap(
+        module_rectangle,
+        (center_x, center_y, socket_width, socket_depth),
+    )
 module_socket_margin = min(socket_margins.values())
 require(module_socket_margin >= 1.0, f"E73-to-MX-socket edge clearance is {module_socket_margin:.3f} mm")
 for name, envelope in component_envelopes.items():
@@ -302,7 +317,14 @@ touch_window = LAYOUT["openings"]["touch_floor_window"]
 require(close((touch_window["diameter"] - controls["touch"]["diameter"]) / 2, LAYOUT["clearance_checks"]["touch_to_metal"]), "touch-to-metal clearance differs")
 pcb_bottom = pcb["origin"][2]
 pcb_top = pcb_bottom + pcb["size"][2]
-require(close(enclosure["base_height"] - pcb_top, LAYOUT["clearance_checks"]["plate_to_pcb"]), "plate-to-PCB gap differs")
+require(
+    close(enclosure["base_height"] - pcb_top, LAYOUT["clearance_checks"]["plate_bottom_to_pcb_top"]),
+    "plate-bottom-to-PCB-top gap differs",
+)
+require(
+    close(enclosure["assembled_stack_height"] - pcb_top, LAYOUT["clearance_checks"]["plate_top_to_pcb_top"]),
+    "plate-top-to-PCB-top stack differs",
+)
 battery_top = LAYOUT["battery"]["cavity_center"][2] + LAYOUT["battery"]["part_size"][2] / 2
 require(pcb_bottom - battery_top >= minimum_gap, "battery cavity collides with PCB")
 screw_engagement = LAYOUT["fasteners"]["screw_length"] - pcb["size"][2]
@@ -335,9 +357,9 @@ for index, (x, y) in enumerate(LAYOUT["fasteners"]["centers"], 1):
     )
 
 openings = LAYOUT["openings"]
-require(openings["usb_c"]["wall"] == "rear" and openings["usb_c"]["center"] == [48.0, 96.0, 7.7], "USB-C opening anchor differs")
+require(openings["usb_c"]["wall"] == "rear" and openings["usb_c"]["center"] == [48.0, 96.0, 9.2], "USB-C opening anchor differs")
 require(openings["power_switch"]["wall"] == "left" and openings["power_switch"]["center"][:2] == [0.0, 88.0], "power-switch opening anchor differs")
-require(openings["reset_pinhole"]["center"] == [7.0, 91.0, 0.0], "reset-pinhole anchor differs")
+require(openings["reset_pinhole"]["center"] == [6.0, 31.0, 0.0], "reset-pinhole anchor differs")
 antenna = pcb["antenna_keepout"]
 rf_window = openings["rf_window"]
 require(antenna == {"origin": [54.0, 87.0, 0.0], "size": [24.0, 9.0, 17.5]}, "antenna keepout differs")
@@ -396,12 +418,17 @@ counts = Counter(Path(relative).suffix for relative in expected)
 required_counts = {".step": 82, ".stl": 77, ".3mf": 43, ".glb": 1, ".svg": 39, ".png": 8, ".dxf": 1, ".pdf": 1, ".json": 3 + int(root_manifest.is_file())}
 require(counts == required_counts, f"mechanical artifact counts differ: {dict(sorted(counts.items()))}")
 assembly_spec = json.loads((OUTPUT / "assembly/full-assembly-spec.json").read_text())
-require(assembly_spec["format"] == "open-micro-full-assembly-v1", "full assembly specification format differs")
+require(assembly_spec["format"] == "open-micro-full-assembly-v2", "full assembly specification format differs")
 require(assembly_spec["validation"]["passed"], "full assembly fit validation failed")
-require(assembly_spec["counts"] == {"fasteners": 4, "feet": 4, "mx_switches": 12, "parts": 138, "rgb_leds": 13}, "full assembly part inventory differs")
-require(assembly_spec["validation"]["external_collision_pairs"] == [], "full assembly external controls collide")
-require(assembly_spec["validation"]["fastener_external_collision_pairs"] == [], "full assembly fasteners collide with controls")
-require(close(assembly_spec["validation"]["plate_to_pcb_gap_mm"], LAYOUT["clearance_checks"]["plate_to_pcb"]), "full assembly plate-to-PCB gap differs")
+require(assembly_spec["counts"] == {"fasteners": 4, "feet": 4, "mx_switches": 12, "parts": 139, "rgb_leds": 13}, "full assembly part inventory differs")
+require(assembly_spec["validation"]["prohibited_collision_pairs"] == [], "full assembly contains prohibited solid intersections")
+require(assembly_spec["validation"]["mounting_path_failures"] == [], "full assembly mounting paths do not align")
+require(assembly_spec["validation"]["mounting_hole_axis_max_offset_mm"] == 0.0, "full assembly mounting axes differ")
+require(close(assembly_spec["validation"]["plate_bottom_to_pcb_top_gap_mm"], LAYOUT["clearance_checks"]["plate_bottom_to_pcb_top"]), "full assembly plate-bottom gap differs")
+require(close(assembly_spec["validation"]["plate_top_to_pcb_top_mm"], LAYOUT["clearance_checks"]["plate_top_to_pcb_top"]), "full assembly plate stack differs")
+require(assembly_spec["validation"]["boost_output_capacitor_to_plate_gap_mm"] >= LAYOUT["clearance_checks"]["general_cnc"], "front-side boost capacitor touches plate")
+require(assembly_spec["validation"]["minimum_socket_to_led_clearance_mm"] >= LAYOUT["clearance_checks"]["general_printed"], "hot-swap socket clearance to RGB LED differs")
+require(assembly_spec["validation"]["joystick_down_clearance_mm"] >= LAYOUT["clearance_checks"]["joystick_down_travel"], "full assembly joystick travel clearance differs")
 require(assembly_spec["validation"]["screw_thread_engagement_mm"] >= LAYOUT["fasteners"]["minimum_engagement"], "full assembly screw engagement differs")
 require((OUTPUT / "assembly/full-assembly.glb").read_bytes()[:4] == b"glTF", "full assembly GLB is invalid")
 require((OUTPUT / "assembly/full-assembly.step").read_text(errors="strict").startswith("ISO-10303-21;"), "full assembly STEP is invalid")
@@ -453,7 +480,7 @@ meshes: dict[str, trimesh.Trimesh] = {}
 for relative in sorted(path for path in expected if path.endswith(".stl")):
     meshes[relative] = verify_mesh(OUTPUT / relative)
 for relative in sorted(path for path in expected if path.endswith(".3mf")):
-    object_count = 138 if relative == "assembly/full-assembly.3mf" else 2 if relative.startswith("keycaps/two-color/") else 1
+    object_count = 139 if relative == "assembly/full-assembly.3mf" else 2 if relative.startswith("keycaps/two-color/") else 1
     verify_3mf(OUTPUT / relative, object_count)
 for relative in sorted(path for path in expected if path.endswith(".step")):
     path = OUTPUT / relative
@@ -462,7 +489,7 @@ for relative in sorted(path for path in expected if path.endswith(".step")):
 require_extents(meshes["print/printed-bottom.stl"], (96.0, 96.0, 16.0), "printed enclosure")
 require_extents(meshes["plate/frosted-pc-plate.stl"], (96.0, 96.0, 1.5), "switch plate")
 require_extents(meshes["print/encoder-knob.stl"], (18.5, 18.5, 12.0), "encoder knob")
-require_extents(meshes["print/joystick-cap.stl"], (15.0, 15.0, 5.5), "joystick cap")
+require_extents(meshes["print/joystick-cap.stl"], (15.0, 15.0, 9.5), "joystick cap")
 require_extents(meshes["print/touch-puck.stl"], (14.0, 14.0, 2.0), "touch puck")
 require_extents(meshes["print/rf-window.stl"], (24.0, rf_window["thickness"], 14.0), "RF window")
 require_extents(meshes["print/touch-floor-window.stl"], (24.0, 24.0, 2.0), "touch floor window")
@@ -496,17 +523,19 @@ for control in mx_controls:
         for direction in (-1, 1):
             require_section_opening(plate_loops, (control["center"][0] + direction * half_spacing, control["center"][1]), (7.0, 14.0), f"{control['name']} stabilizer")
 require_section_opening(plate_loops, tuple(controls["touch"]["center"]), (14.3, 14.3), "touch")
-require_section_opening(plate_loops, tuple(controls["encoder"]["center"]), (7.2, 7.2), "encoder")
+require_section_opening(plate_loops, tuple(controls["encoder"]["center"]), (14.0, 14.0), "encoder")
 require_section_opening(plate_loops, tuple(controls["joystick"]["center"]), (9.0, 9.0), "joystick")
 for index, center in enumerate(LAYOUT["fasteners"]["centers"], 1):
     require_section_opening(plate_loops, tuple(center), (LAYOUT["fasteners"]["plate_head_clearance"],) * 2, f"M2 head access H{index}")
 
-coupon_loops = section_loops(meshes["keycaps/fit-coupon.stl"], 1.0, "fit coupon")
-require(len(coupon_loops) == 10, f"fit-coupon section loop count differs: {len(coupon_loops)}")
+coupon_cross_loops = section_loops(meshes["keycaps/fit-coupon.stl"], 4.0, "fit coupon stems")
+require(len(coupon_cross_loops) == 10, f"fit-coupon stem section loop count differs: {len(coupon_cross_loops)}")
 for index, dimensions in enumerate(manifest["fit_coupon_crosses_mm"]):
-    require_section_opening(coupon_loops, (-28.0 + index * 14.0, 0.0), (dimensions[0], dimensions[0]), f"fit-coupon cross {index + 1}")
+    require_section_opening(coupon_cross_loops, (-28.0 + index * 14.0, 0.0), (dimensions[0], dimensions[0]), f"fit-coupon cross {index + 1}")
+coupon_base_loops = section_loops(meshes["keycaps/fit-coupon.stl"], 1.0, "fit coupon base")
+require(len(coupon_base_loops) == 5, f"fit-coupon base section loop count differs: {len(coupon_base_loops)}")
 for index, gap in enumerate(KEYCAP_FIT["clearance_slots_mm"]):
-    require_section_opening(coupon_loops, (-22.5 + index * 15.0, 9.5), (gap, 5.0), f"fit-coupon clearance slot {index + 1}")
+    require_section_opening(coupon_base_loops, (-22.5 + index * 15.0, 9.5), (gap, 5.0), f"fit-coupon clearance slot {index + 1}")
 
 for relative in sorted(path for path in expected if path.endswith(".svg")):
     root = ET.fromstring((OUTPUT / relative).read_bytes())

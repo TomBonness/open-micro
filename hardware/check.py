@@ -29,9 +29,20 @@ def csv_rows(path: Path) -> list[dict[str, str]]:
 
 
 board = DATA["board"]
-require(board["width_mm"] == 91.5 and board["height_mm"] == 91.5, "PCB outline contract changed")
+require(
+    board["width_mm"] == 91.5
+    and board["height_mm"] == 91.5
+    and board["corner_radius_mm"] == 8.75,
+    "PCB outline contract changed",
+)
 require(FAB["format"] == "open-micro-electronics-release-v2" and FAB["board"] == board, "fabrication board metadata differs")
-require("(start 2.25 2.25)" in PCB and "(end 93.75 93.75)" in PCB, "91.5 mm board edge rectangle missing")
+require(
+    PCB.count("(gr_arc") == 4
+    and PCB.count("(gr_line") >= 4
+    and '(gr_line (start 11 2.25) (end 85 2.25)' in PCB
+    and '(gr_arc (start 85 2.25)' in PCB,
+    "91.5 mm PCB rounded outline differs",
+)
 require(PCB.count('(footprint "OpenMicro:SK6812MINI-E_ReverseMount"') == 13, "expected 13 RGB LED footprints/apertures")
 require(PCB.count('(footprint "OpenMicro:Kailh_CPG151101S11_Hotswap"') == 12, "expected 12 MX hot-swap footprints")
 module_pattern = re.compile(
@@ -67,6 +78,7 @@ require(
     ),
     "controlled four-layer stackup differs",
 )
+require(all(row[1] != "In1.Cu" for row in ROUTES["segments"]), "In1 GND reference plane contains routed tracks")
 require(DATA["test_points"] == FAB["test_points"], "test point manifest differs")
 require(PCB.count('(footprint "TestPoint:TestPoint_Pad_D1.0mm"') == len(DATA["test_points"]), "test point footprint count differs")
 for index, label in enumerate(DATA["test_points"], 1):

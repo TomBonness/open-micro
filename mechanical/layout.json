@@ -18,13 +18,14 @@
     "cnc_finish": "120-grit bead blast; clear/silver anodize"
   },
   "pcb": {
-    "origin": [2.25, 2.25, 9.40],
+    "origin": [2.25, 2.25, 10.90],
     "size": [91.5, 91.5, 1.6],
+    "corner_radius": 8.75,
     "antenna_keepout": { "origin": [54.0, 87.0, 0.0], "size": [24.0, 9.0, 17.5] },
     "mounting_hole_diameter": 2.4
   },
   "grid_centers": [19.425, 38.475, 57.525, 76.575],
-  "mx_socket": { "body_size": [15.6, 5.6], "rotation_deg": 270.0 },
+  "mx_socket": { "body_size": [16.05, 5.89], "body_offset": [0.61, -3.805], "body_corner_radius": 1.2, "height": 1.8 },
   "controls": [
     { "id": 0, "name": "agent-1", "kind": "mx", "pcb_center": [38.475, 19.425], "center": [38.475, 19.425], "cap": [18.0, 18.0] },
     { "id": 1, "name": "agent-2", "kind": "mx", "pcb_center": [57.525, 19.425], "center": [57.525, 19.425], "cap": [18.0, 18.0] },
@@ -36,16 +37,22 @@
     { "id": 7, "name": "command-2", "kind": "mx", "pcb_center": [38.475, 57.525], "center": [38.475, 57.525], "cap": [18.0, 18.0] },
     { "id": 8, "name": "command-3", "kind": "mx", "pcb_center": [57.525, 57.525], "center": [57.525, 57.525], "cap": [18.0, 18.0] },
     { "id": 9, "name": "command-4", "kind": "mx", "pcb_center": [76.575, 57.525], "center": [76.575, 57.525], "cap": [18.0, 18.0] },
-    { "id": 10, "name": "microphone", "kind": "mx-2u", "pcb_center": [48.0, 76.575], "center": [48.0, 76.575], "cap": [37.05, 18.0], "stabilizer_spacing": 23.8 },
-    { "id": 11, "name": "command-6", "kind": "mx", "pcb_center": [76.575, 76.575], "center": [76.575, 76.575], "cap": [18.0, 18.0] },
+    { "id": 10, "name": "microphone", "kind": "mx-2u", "pcb_center": [48.0, 76.575], "center": [48.0, 76.575], "cap": [37.05, 18.0], "stabilizer_spacing": 23.8, "socket_rotation_deg": 270.0 },
+    { "id": 11, "name": "command-6", "kind": "mx", "pcb_center": [76.575, 76.575], "center": [76.575, 76.575], "cap": [18.0, 18.0], "socket_rotation_deg": 270.0 },
     { "id": 12, "name": "touch", "kind": "capacitive", "pcb_center": [19.425, 76.575], "center": [19.425, 76.575], "diameter": 14.0 },
     { "id": 15, "name": "encoder", "kind": "encoder", "pcb_center": [19.425, 19.425], "center": [19.425, 19.425], "shaft_diameter": 6.0, "knob_diameter": 18.5 },
     { "id": 20, "name": "joystick", "kind": "joystick", "pcb_center": [76.575, 19.425], "center": [76.575, 19.425], "cap_diameter": 15.0 }
   ],
+  "rgb_led_centers": [
+    [38.475, 25.525], [57.525, 25.525],
+    [19.425, 44.575], [38.475, 44.575], [57.525, 44.575], [76.575, 44.575],
+    [19.425, 63.625], [38.475, 63.625], [57.525, 63.625], [76.575, 63.40],
+    [48.0, 67.23], [76.575, 67.23], [19.425, 76.575]
+  ],
   "openings": {
-    "usb_c": { "wall": "rear", "center": [48.0, 96.0, 7.7], "size": [12.0, 4.8] },
-    "power_switch": { "wall": "left", "center": [0.0, 88.0, 11.8], "size": [8.0, 3.8] },
-    "reset_pinhole": { "center": [7.0, 91.0, 0.0], "diameter": 2.0 },
+    "usb_c": { "wall": "rear", "center": [48.0, 96.0, 9.2], "size": [12.0, 4.8] },
+    "power_switch": { "wall": "left", "center": [0.0, 88.0, 9.9], "size": [8.0, 3.8] },
+    "reset_pinhole": { "center": [6.0, 31.0, 0.0], "diameter": 2.0 },
     "rf_window": { "wall": "rear", "center": [66.0, 96.0, 9.0], "size": [24.0, 14.0], "thickness": 1.0, "minimum_component_gap": 0.25, "material": "frosted polycarbonate" },
     "touch_floor_window": { "center": [19.425, 76.575, 0.0], "diameter": 24.0, "material": "polycarbonate" }
   },
@@ -65,20 +72,23 @@
   },
   "feet": { "diameter": 8.0, "height": 2.0, "centers": [[12.0, 12.0], [84.0, 12.0], [12.0, 84.0], [84.0, 84.0]] },
   "component_envelopes": [
-    { "name": "PCB", "center": [48.0, 48.0, 10.2], "size": [91.5, 91.5, 1.6] },
-    { "name": "E73 module", "center": [66.25, 85.75, 8.2], "size": [13.0, 18.0, 2.4] },
-    { "name": "USB-C receptacle", "center": [48.0, 92.5, 7.7], "size": [9.0, 7.0, 3.4] },
-    { "name": "power switch", "center": [8.0, 88.0, 12.0], "size": [7.0, 3.5, 2.8] },
-    { "name": "bottom reset switch", "center": [7.0, 91.0, 8.15], "size": [4.7, 4.7, 2.5] },
-    { "name": "USB ESD array", "center": [43.0, 83.0, 8.8], "size": [3.0, 3.0, 1.2] },
-    { "name": "encoder body and travel", "center": [19.425, 19.425, 14.0], "size": [13.0, 12.0, 10.0] },
-    { "name": "joystick body and travel", "center": [76.575, 19.425, 13.5], "size": [7.5, 7.5, 7.0] },
+    { "name": "PCB", "center": [48.0, 48.0, 11.7], "size": [91.5, 91.5, 1.6] },
+    { "name": "E73 module", "center": [66.25, 85.75, 9.7], "size": [13.0, 18.0, 2.4] },
+    { "name": "USB-C receptacle", "center": [48.0, 92.5, 9.2], "size": [9.0, 7.0, 3.4] },
+    { "name": "power switch", "center": [8.0, 88.0, 9.9], "size": [7.7, 5.0, 2.0] },
+    { "name": "bottom reset switch", "center": [6.0, 31.0, 9.65], "size": [4.7, 4.7, 2.5] },
+    { "name": "USB ESD array", "center": [43.0, 83.0, 10.3], "size": [3.0, 3.0, 1.2] },
+    { "name": "battery connector", "center": [89.5, 47.5, 8.4], "size": [8.0, 5.0, 5.0] },
+    { "name": "boost output capacitor", "center": [89.0, 90.0, 13.3], "size": [3.2, 1.6, 1.6] },
+    { "name": "encoder body and travel", "center": [19.425, 19.425, 23.25], "size": [13.4, 12.5, 21.5] },
+    { "name": "joystick body and travel", "center": [76.575, 19.425, 15.0], "size": [7.5, 7.5, 5.0] },
     { "name": "battery", "center": [48.0, 55.0, 4.75], "size": [42.0, 32.0, 5.5] }
   ],
   "clearance_checks": {
     "knob_to_keycap": 0.8,
     "joystick_down_travel": 1.2,
-    "plate_to_pcb": 5.0,
+    "plate_top_to_pcb_top": 5.0,
+    "plate_bottom_to_pcb_top": 3.5,
     "touch_to_metal": 5.0,
     "general_printed": 0.25,
     "general_cnc": 0.10

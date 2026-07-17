@@ -379,6 +379,14 @@ def pcb() -> str:
     PADS.clear(); ROUTE_SEGMENTS.clear(); ROUTE_VIAS.clear(); ROTATIONS.clear(); POSITIONS.clear()
     b = DATA["board"]
     rf = b["antenna_keepout"]
+    enclosure = MECHANICAL_LAYOUT["enclosure"]
+    x0 = (enclosure["width"] - b["width_mm"]) / 2
+    y0 = (enclosure["depth"] - b["height_mm"]) / 2
+    x1 = x0 + b["width_mm"]
+    y1 = y0 + b["height_mm"]
+    radius = b["corner_radius_mm"]
+    corner_mid = radius / math.sqrt(2)
+    edge = '(stroke (width 0.1) (type default)) (layer "Edge.Cuts")'
     out = [
         '(kicad_pcb (version 20240108) (generator open_micro_generate)',
         '  (general (thickness 1.6))',
@@ -392,9 +400,17 @@ def pcb() -> str:
         '  (setup (pad_to_mask_clearance 0))',
     ]
     for name, index in NET.items(): out.append(f'  (net {index} "{name}")')
-    # Exact board outline in the 96 mm enclosure coordinate frame.
+    # Rounded outline is concentric with the enclosure cavity, leaving 0.75 mm
+    # nominal radial clearance at every edge and corner.
     out += [
-        '  (gr_rect (start 2.25 2.25) (end 93.75 93.75) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts"))',
+        f'  (gr_line (start {q(x0 + radius)} {q(y0)}) (end {q(x1 - radius)} {q(y0)}) {edge})',
+        f'  (gr_arc (start {q(x1 - radius)} {q(y0)}) (mid {q(x1 - radius + corner_mid)} {q(y0 + radius - corner_mid)}) (end {q(x1)} {q(y0 + radius)}) {edge})',
+        f'  (gr_line (start {q(x1)} {q(y0 + radius)}) (end {q(x1)} {q(y1 - radius)}) {edge})',
+        f'  (gr_arc (start {q(x1)} {q(y1 - radius)}) (mid {q(x1 - radius + corner_mid)} {q(y1 - radius + corner_mid)}) (end {q(x1 - radius)} {q(y1)}) {edge})',
+        f'  (gr_line (start {q(x1 - radius)} {q(y1)}) (end {q(x0 + radius)} {q(y1)}) {edge})',
+        f'  (gr_arc (start {q(x0 + radius)} {q(y1)}) (mid {q(x0 + radius - corner_mid)} {q(y1 - radius + corner_mid)}) (end {q(x0)} {q(y1 - radius)}) {edge})',
+        f'  (gr_line (start {q(x0)} {q(y1 - radius)}) (end {q(x0)} {q(y0 + radius)}) {edge})',
+        f'  (gr_arc (start {q(x0)} {q(y0 + radius)}) (mid {q(x0 + radius - corner_mid)} {q(y0 + radius - corner_mid)}) (end {q(x0 + radius)} {q(y0)}) {edge})',
         '  (gr_rect (start 54 87) (end 78 93.75) (stroke (width 0.2) (type dash)) (fill none) (layer "Dwgs.User"))',
         f'  (gr_rect (start {q(rf["x_mm"])} {q(rf["y_mm"])}) (end {q(rf["x_mm"] + rf["width_mm"])} {q(rf["y_mm"] + rf["height_mm"])}) (stroke (width 0.2) (type dash_dot)) (fill none) (layer "Dwgs.User"))',
         '  (gr_text "OPEN MICRO 0.1 / E73 nRF52840 / USB-C + BLE" (at 48 91) (layer "F.SilkS") (effects (font (size 1.1 1.1) (thickness 0.18))))',
@@ -405,24 +421,33 @@ def pcb() -> str:
     # Controls and their reverse-mount status LEDs.
     for index, (x, y) in enumerate(MECHANICAL_LAYOUT["fasteners"]["centers"], 1):
         fps.append(fp_mounting_hole(f"H{index}", x, y))
-    centers = [
-        (38.475,19.425),(57.525,19.425),
-        (19.425,38.475),(38.475,38.475),(57.525,38.475),(76.575,38.475),
-        (19.425,57.525),(38.475,57.525),(57.525,57.525),(76.575,57.525),
-        (48.0,76.575),(76.575,76.575),
+    mx_controls = [item for item in MECHANICAL_LAYOUT["controls"] if item["kind"] in ("mx", "mx-2u")]
+    led_centers = MECHANICAL_LAYOUT["rgb_led_centers"]
+    for index, control in enumerate(mx_controls, 1):
+        x, y = control["pcb_center"]
+        led_x, led_y = led_centers[index - 1]
+        socket_rotation = control.get("socket_rotation_deg", 0)
+        fps.append(fp_hotswap(index, x, y, socket_rotation))
+        fps.append(fp_led(index, led_x, led_y))
+    encoder = next(item for item in MECHANICAL_LAYOUT["controls"] if item["kind"] == "encoder")
+    joystick = next(item for item in MECHANICAL_LAYOUT["controls"] if item["kind"] == "joystick")
+    fps += [
+        fp_encoder(*encoder["pcb_center"]),
+        fp_joystick(*joystick["pcb_center"]),
+        fp_module(66.25, 85.75, 180),
+        fp_usb(48, 91.55),
     ]
-    for index, (x,y) in enumerate(centers, 1):
-        led_y = 67.5 if index >= 11 else y + 6.1
-        socket_rotation = 270 if index in (11, 12) else 0
-        fps.append(fp_hotswap(index,x,y,socket_rotation)); fps.append(fp_led(index,x,led_y))
-    fps += [fp_encoder(19.425,19.425), fp_joystick(76.575,19.425), fp_module(66.25,85.75,180), fp_usb(48,91.55)]
-    fps.append(fp_led(13,19.425,76.575))
-    fps += fp_switches(8,88,6,31)
+    fps.append(fp_led(13, *led_centers[12]))
+    component_envelopes = {item["name"]: item for item in MECHANICAL_LAYOUT["component_envelopes"]}
+    slide_x, slide_y, _ = component_envelopes["power switch"]["center"]
+    reset_x, reset_y, _ = component_envelopes["bottom reset switch"]["center"]
+    fps += fp_switches(slide_x, slide_y, reset_x, reset_y)
     fps += [fp_tagconnect(88,72)]
     # Battery connector, pin 1 explicitly BAT+.
-    j2 = fp_header("J2","S2B-PH-K-S(LF)(SN)",88.5,52,"B.Cu","Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal","C173752","HAND","through_hole")
+    j2_x, j2_y, _ = component_envelopes["battery connector"]["center"]
+    j2 = fp_header("J2","S2B-PH-K-S(LF)(SN)",j2_x,j2_y,"B.Cu","Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal","C173752","HAND","through_hole")
     j2[6] = '    (fp_rect (start -3 -3) (end 3 3) (stroke (width 0.2) (type default)) (fill none) (layer "B.Fab"))'
-    j2 += [th_pad("J2","1","BAT",88.5,52,-1,0,1.8,1.0,"rect"), th_pad("J2","2","GND",88.5,52,1,0)]
+    j2 += [th_pad("J2","1","BAT",j2_x,j2_y,-1,0,1.8,1.0,"rect"), th_pad("J2","2","GND",j2_x,j2_y,1,0)]
     fps.append(finish(j2))
     # Charger block: BQ24074 RGT16 pin mapping from TI datasheet table 7-1.
     qfn_pins = [("1","CHG_TS",-1.75,-0.75),("2","BAT",-1.75,-0.25),("3","BAT",-1.75,0.25),("4","GND",-1.75,0.75),
@@ -449,7 +474,7 @@ def pcb() -> str:
         fp_chip("U3","TPS61023DRLR","Package_TO_SOT_SMD:SOT-563",83,87,[("1","BOOST_FB",-0.7,-0.5),("2","LED_EN",-0.7,0),("3","SYS_SW",-0.7,0.5),("4","GND",0.7,0.5),("5","BOOST_SW",0.7,0),("6","5V_RAW",0.7,-0.5)],"C919459",pad_size=(0.55,0.35),body=(1.6,1.6)),
         fp_2pad("L2","XAL4020-102MEC 1uH","OpenMicro:XAL4020",88,87,"SYS_SW","BOOST_SW","C4555951",size=(2.0,3.2),pitch=3.0),
         fp_2pad("C9","22uF boost in","Capacitor_SMD:C_1206_3216Metric",91,83.5,"SYS_SW","GND","C5672",size=(1.8,1.6),pitch=2.2),
-        fp_2pad("C10","22uF boost out","Capacitor_SMD:C_1206_3216Metric",91,92,"5V_RAW","GND","C5672",size=(1.8,1.6),pitch=2.2),
+        fp_2pad("C10","22uF boost out","Capacitor_SMD:C_1206_3216Metric",89,90,"5V_RAW","GND","C5672",layer="F.Cu",size=(1.8,1.6),pitch=2.2),
         fp_2pad("R16","750k boost high","Resistor_SMD:R_0805_2012Metric",85,92.5,"5V_RAW","BOOST_FB","C25642",size=(1.4,1.0),pitch=2.0),
         fp_2pad("R17","100k boost low","Resistor_SMD:R_0402_1005Metric",85,90,"BOOST_FB","GND","C25741"),
         fp_2pad("C11","12pF feed-forward","Capacitor_SMD:C_0402_1005Metric",88,90,"5V_RAW","BOOST_FB","C1547"),
@@ -531,12 +556,12 @@ def pcb() -> str:
         "VDD": (57.0,75.0), "5V_LED": (32.0,84.0), "BAT": (35.0,84.0),
         "GND": (32.0,87.0), "RESET": (35.0,82.0), "SWDIO": (86.0,76.0),
         "SWCLK": (90.0,76.0), "RGB_5V": (35.0,75.0), "RGB_CHAIN13": (4.0,82.0),
-        "MX1": (90.0,48.0), "JOY_UP": (90.0,28.0), "ENC_A": (5.0,25.0),
+        "MX1": (66.9088,22.1106), "JOY_UP": (90.0,28.0), "ENC_A": (5.0,25.0),
         "TOUCH": (6.0,84.0),
     }
     for index, (label, net) in enumerate(zip(DATA["test_points"], tp_nets), 1):
         x, y = local_tp[net]
-        fps.append(add_testpoint(f"TP{index}",net,x,y,label=label))
+        fps.append(add_testpoint(f"TP{index}",net,x,y,layer="F.Cu" if net == "MX1" else "B.Cu",label=label))
     out += fps
     # Fabrication routing is reviewed source data, separate from component
     # placement so every released trace and via remains deterministic.
