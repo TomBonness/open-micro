@@ -16,8 +16,9 @@ from typing import Iterable
 
 import cadquery as cq
 
-from common import LAYOUT, export_3mf, export_step, rounded_box
+from common import LAYOUT, ROOT, export_3mf, export_step, rounded_box
 from keycaps import CAP_HEIGHT, LEGEND_HEIGHT, icon_geometry, keycap, polygon_solid
+from logo import logo_geometry
 from open_micro import ENCLOSURE, encoder_knob, joystick_cap, plate, shell, touch_puck
 
 
@@ -530,6 +531,10 @@ def validate(parts: list[Part]) -> dict[str, object]:
         for x, y in LAYOUT["fasteners"]["centers"]
     )
 
+    logo = ENCLOSURE["underside_logo"]
+    logo_shape = logo_geometry(ROOT / logo["source"], logo["width"])
+    logo_component_count = 1 if logo_shape.geom_type == "Polygon" else len(logo_shape.geoms)
+
     compound_bounds = cq.Compound.makeCompound([part.shape for part in parts]).BoundingBox()
     checks = {
         "raw_collision_pair_count": len(expected_mating_collisions) + len(prohibited_collisions),
@@ -568,6 +573,15 @@ def validate(parts: list[Part]) -> dict[str, object]:
         "screw_thread_engagement_mm": round(screw_engagement, 3),
         "screw_head_radial_access_clearance_mm": round(head_radial_clearance, 3),
         "minimum_boss_to_touch_window_gap_mm": round(boss_to_touch_window, 3),
+        "underside_logo": {
+            "center_mm": logo["center"],
+            "width_mm": logo["width"],
+            "depth_mm": logo["depth"],
+            "source_sha256": logo["sha256"],
+            "traced_component_count": logo_component_count,
+            "engraved_area_mm2": round(logo_shape.area, 3),
+            "residual_floor_thickness_mm": round(2.0 - logo["depth"], 3),
+        },
     }
 
     failures = []

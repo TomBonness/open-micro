@@ -205,6 +205,28 @@ enclosure = LAYOUT["enclosure"]
 require(enclosure["assembled_stack_height"] == enclosure["base_height"] + enclosure["plate_thickness"], "assembled stack differs")
 require(enclosure["printed_wall"] >= 1.8 and enclosure["cnc_wall"] >= 1.5, "enclosure wall is below minimum")
 require(enclosure["printed_clearance"] >= 0.25 and enclosure["cnc_clearance"] >= 0.10, "fabrication clearance is below minimum")
+logo = enclosure["underside_logo"]
+require(
+    logo == {
+        "source": "logo.png",
+        "sha256": "517b1a1cd7484142b92612106747dcdd06d4436571b4d28f4e5a47c34ed72e71",
+        "center": [48.0, 48.0],
+        "width": 34.0,
+        "depth": 0.45,
+    },
+    "underside logo configuration differs",
+)
+logo_path = ROOT / logo["source"]
+require(logo_path.is_file(), "underside logo source is missing")
+require(hashlib.sha256(logo_path.read_bytes()).hexdigest() == logo["sha256"], "underside logo source digest differs")
+with Image.open(logo_path) as logo_image:
+    require(logo_image.size == (1254, 1254), "underside logo source dimensions differ")
+require(2.0 - logo["depth"] >= 1.5, "underside logo leaves insufficient enclosure floor thickness")
+require(
+    logo["width"] < enclosure["width"] - 2 * enclosure["corner_radius"]
+    and logo["center"] == [enclosure["width"] / 2, enclosure["depth"] / 2],
+    "underside logo does not fit the enclosure floor",
+)
 
 controls = {control["name"]: control for control in LAYOUT["controls"]}
 require(len(controls) == len(LAYOUT["controls"]) == 15, "physical control inventory differs")
@@ -430,6 +452,19 @@ require(assembly_spec["validation"]["boost_output_capacitor_to_plate_gap_mm"] >=
 require(assembly_spec["validation"]["minimum_socket_to_led_clearance_mm"] >= LAYOUT["clearance_checks"]["general_printed"], "hot-swap socket clearance to RGB LED differs")
 require(assembly_spec["validation"]["joystick_down_clearance_mm"] >= LAYOUT["clearance_checks"]["joystick_down_travel"], "full assembly joystick travel clearance differs")
 require(assembly_spec["validation"]["screw_thread_engagement_mm"] >= LAYOUT["fasteners"]["minimum_engagement"], "full assembly screw engagement differs")
+logo_validation = assembly_spec["validation"]["underside_logo"]
+require(
+    logo_validation == {
+        "center_mm": logo["center"],
+        "width_mm": logo["width"],
+        "depth_mm": logo["depth"],
+        "source_sha256": logo["sha256"],
+        "traced_component_count": 4,
+        "engraved_area_mm2": 582.339,
+        "residual_floor_thickness_mm": 1.55,
+    },
+    "full assembly underside logo engraving differs",
+)
 require((OUTPUT / "assembly/full-assembly.glb").read_bytes()[:4] == b"glTF", "full assembly GLB is invalid")
 require((OUTPUT / "assembly/full-assembly.step").read_text(errors="strict").startswith("ISO-10303-21;"), "full assembly STEP is invalid")
 

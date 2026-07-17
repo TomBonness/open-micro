@@ -15,7 +15,14 @@
     "cnc_wall": 1.5,
     "cnc_clearance": 0.10,
     "cnc_material": "6061-T6 aluminum",
-    "cnc_finish": "120-grit bead blast; clear/silver anodize"
+    "cnc_finish": "120-grit bead blast; clear/silver anodize",
+    "underside_logo": {
+      "source": "logo.png",
+      "sha256": "517b1a1cd7484142b92612106747dcdd06d4436571b4d28f4e5a47c34ed72e71",
+      "center": [48.0, 48.0],
+      "width": 34.0,
+      "depth": 0.45
+    }
   },
   "pcb": {
     "origin": [2.25, 2.25, 10.90],

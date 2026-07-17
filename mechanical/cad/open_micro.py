@@ -11,6 +11,7 @@ from pathlib import Path
 import cadquery as cq
 
 from common import LAYOUT, ROOT, export_3mf, export_dxf, export_pdf, export_projection, export_step, export_stl, rounded_box
+from logo import engraving_tool
 
 ENCLOSURE = LAYOUT["enclosure"]
 FASTENERS = LAYOUT["fasteners"]
@@ -81,6 +82,15 @@ def shell(wall: float, clearance: float, cnc: bool) -> cq.Workplane:
         (bx, by + cavity_depth / 2 + rail / 2, cavity_width, rail),
     ):
         body = body.union(at(cq.Workplane("XY").box(sx, sy, rail_h, centered=(True, True, False)), x, y, floor))
+
+    logo = ENCLOSURE["underside_logo"]
+    logo_tool = engraving_tool(
+        ROOT / logo["source"],
+        logo["width"],
+        logo["depth"],
+        tuple(logo["center"]),
+    )
+    body = body.cut(cq.Workplane(obj=logo_tool))
 
     return body
 
