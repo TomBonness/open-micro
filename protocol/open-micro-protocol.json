@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Open Micro Device Protocol",
+  "protocol": { "major": 1, "minor": 0, "packet_size": 20, "header_size": 4, "max_payload": 16 },
+  "identity": {
+    "usb_vid": 4617,
+    "usb_pid": 19792,
+    "manufacturer": "Open Micro Contributors",
+    "product": "Open Micro",
+    "ble_name": "Open Micro",
+    "usb_usage_page": 65376,
+    "usb_usage": 97,
+    "usb_report_id": 5,
+    "usb_report_size": 20
+  },
+  "ble": {
+    "minimum_att_mtu": 23,
+    "encrypted_bonded_required": true,
+    "service_uuid": "4f4d0001-7a52-4a4d-894d-4943524f0001",
+    "write_uuid": "4f4d0002-7a52-4a4d-894d-4943524f0001",
+    "notify_uuid": "4f4d0003-7a52-4a4d-894d-4943524f0001",
+    "info_uuid": "4f4d0004-7a52-4a4d-894d-4943524f0001"
+  },
+  "capabilities": {
+    "rgb": 1,
+    "battery": 2,
+    "usb": 4,
+    "ble": 8,
+    "studio": 16,
+    "bootloader": 32
+  },
+  "controls": [
+    { "id": 0, "name": "agent-1", "kind": "mx", "led": true, "row": 0, "column": 1, "default_binding": "F13" },
+    { "id": 1, "name": "agent-2", "kind": "mx", "led": true, "row": 0, "column": 2, "default_binding": "F14" },
+    { "id": 2, "name": "agent-3", "kind": "mx", "led": true, "row": 1, "column": 0, "default_binding": "F15" },
+    { "id": 3, "name": "agent-4", "kind": "mx", "led": true, "row": 1, "column": 1, "default_binding": "F16" },
+    { "id": 4, "name": "agent-5", "kind": "mx", "led": true, "row": 1, "column": 2, "default_binding": "F17" },
+    { "id": 5, "name": "agent-6", "kind": "mx", "led": true, "row": 1, "column": 3, "default_binding": "F18" },
+    { "id": 6, "name": "command-1", "kind": "mx", "led": true, "row": 2, "column": 0, "default_binding": "LSHIFT+LGUI+P" },
+    { "id": 7, "name": "command-2", "kind": "mx", "led": true, "row": 2, "column": 1, "default_binding": "LGUI+P" },
+    { "id": 8, "name": "command-3", "kind": "mx", "led": true, "row": 2, "column": 2, "default_binding": "LSHIFT+LGUI+F" },
+    { "id": 9, "name": "command-4", "kind": "mx", "led": true, "row": 2, "column": 3, "default_binding": "LGUI+GRAVE" },
+    { "id": 10, "name": "microphone", "kind": "mx-2u", "led": true, "row": 3, "column": 1, "column_span": 2, "default_binding": "SPACE" },
+    { "id": 11, "name": "command-6", "kind": "mx", "led": true, "row": 3, "column": 3, "default_binding": "ENTER" },
+    { "id": 12, "name": "touch", "kind": "capacitive", "led": true, "row": 3, "column": 0, "default_binding": "RGB_PROFILE_TOGGLE" },
+    { "id": 13, "name": "encoder-ccw", "kind": "encoder", "led": false },
+    { "id": 14, "name": "encoder-cw", "kind": "encoder", "led": false },
+    { "id": 15, "name": "encoder-press", "kind": "encoder", "led": false },
+    { "id": 16, "name": "joystick-up", "kind": "joystick", "led": false },
+    { "id": 17, "name": "joystick-right", "kind": "joystick", "led": false },
+    { "id": 18, "name": "joystick-down", "kind": "joystick", "led": false },
+    { "id": 19, "name": "joystick-left", "kind": "joystick", "led": false },
+    { "id": 20, "name": "joystick-center", "kind": "joystick", "led": false }
+  ],
+  "effects": {
+    "OFF": { "id": 0, "animated": false, "period_min_ms": 0, "period_max_ms": 0, "description": "black" },
+    "SOLID": { "id": 1, "animated": false, "period_min_ms": 0, "period_max_ms": 0, "description": "primary" },
+    "BREATHE": { "id": 2, "animated": true, "period_min_ms": 100, "period_max_ms": 60000, "description": "sine ease black to primary" },
+    "BLINK": { "id": 3, "animated": true, "period_min_ms": 100, "period_max_ms": 60000, "description": "50 percent primary and black" },
+    "PULSE": { "id": 4, "animated": true, "period_min_ms": 100, "period_max_ms": 60000, "description": "sine ease primary to secondary" },
+    "RAINBOW": { "id": 5, "animated": true, "period_min_ms": 100, "period_max_ms": 60000, "description": "rotating hue" }
+  },
+  "messages": {
+    "GET_INFO": { "id": 1, "direction": "host_to_device", "payload_length": 0, "fields": [] },
+    "SET_LED": { "id": 16, "direction": "host_to_device", "payload_length": 12, "fields": ["control_id:u8", "effect:u8", "primary_rgb:u8[3]", "secondary_rgb:u8[3]", "period_ms:u16le", "brightness:u8", "ttl_seconds:u8"] },
+    "SET_ALL": { "id": 17, "direction": "host_to_device", "payload_length": 11, "fields": ["effect:u8", "primary_rgb:u8[3]", "secondary_rgb:u8[3]", "period_ms:u16le", "brightness:u8", "ttl_seconds:u8"] },
+    "RELEASE_LED": { "id": 18, "direction": "host_to_device", "payload_length": 1, "fields": ["control_id_or_all:u8"] },
+    "ENTER_BOOTLOADER": { "id": 48, "direction": "host_to_device", "payload_length": 4, "fields": ["magic:ascii[4]"], "magic": "OMUF", "usb_only": true },
+    "ACK": { "id": 128, "direction": "device_to_host", "payload_length": 2, "fields": ["acked_sequence:u8", "status:u8"] },
+    "INFO": { "id": 129, "direction": "device_to_host", "payload_length": 14, "fields": ["protocol_minor:u8", "fw_major:u8", "fw_minor:u8", "fw_patch:u8", "capabilities:u32le", "control_count:u8", "led_count:u8", "max_usb_led_ma:u16le", "max_battery_led_ma:u16le"] },
+    "CONTROL_EVENT": { "id": 130, "direction": "device_to_host", "payload_length": 4, "fields": ["control_id:u8", "event_type:u8", "value:i16le"] },
+    "TELEMETRY": { "id": 131, "direction": "device_to_host", "payload_length": 4, "fields": ["battery_percent:u8", "flags:u8", "battery_mv:u16le"] }
+  },
+  "ack_status": { "OK": 0, "BAD_VERSION": 1, "BAD_LENGTH": 2, "BAD_CONTROL": 3, "BAD_EFFECT": 4, "BAD_VALUE": 5, "FORBIDDEN": 6 },
+  "event_types": { "PRESS": 1, "RELEASE": 2, "ROTATE": 3 },
+  "telemetry_flags": { "CHARGING": 1, "USB_POWER": 2, "CHARGE_COMPLETE": 4 },
+  "host_states": {
+    "idle": { "effect": "SOLID", "primary": "#202020", "secondary": "#000000", "period_ms": 0, "brightness": 64 },
+    "thinking": { "effect": "BREATHE", "primary": "#4D8DFF", "secondary": "#000000", "period_ms": 1400, "brightness": 255 },
+    "running": { "effect": "PULSE", "primary": "#31C7D9", "secondary": "#000000", "period_ms": 800, "brightness": 255 },
+    "waiting": { "effect": "BLINK", "primary": "#FF9F0A", "secondary": "#000000", "period_ms": 900, "brightness": 255 },
+    "done": { "effect": "SOLID", "primary": "#30D158", "secondary": "#000000", "period_ms": 0, "brightness": 255, "duration_ms": 4000 },
+    "error": { "effect": "BLINK", "primary": "#FF453A", "secondary": "#000000", "period_ms": 700, "brightness": 255 }
+  },
+  "power": {
+    "frame_hz": 60,
+    "usb_charging_led_ma": 180,
+    "usb_charged_led_ma": 250,
+    "battery_led_ma": 120,
+    "usb_brightness_percent": 40,
+    "battery_brightness_percent": 20,
+    "battery_decorative_timeout_seconds": 30,
+    "deep_sleep_seconds": 1800,
+    "host_lease_seconds": 15,
+    "host_refresh_seconds": 5
+  }
+}

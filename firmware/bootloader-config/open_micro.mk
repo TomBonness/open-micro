@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+BOARD := open_micro_nrf52840
+MCU_SUB_VARIANT := nrf52840
+BOOTLOADER_VERSION := 0.11.0
+USB_VID := 0x1209
+USB_PID := 0x4D50
+USB_MANUFACTURER := Open Micro Contributors
+USB_PRODUCT := Open Micro UF2
+UF2_FAMILY := 0xADA52840
+DFU_TRANSPORT := usb
+BLE_DFU := 0
+DOUBLE_TAP_RESET := 1
+REGOUT0_VOLTAGE := 3.3
+POWER_INPUT := VDDH

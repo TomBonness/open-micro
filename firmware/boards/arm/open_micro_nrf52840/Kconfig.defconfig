@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_OPEN_MICRO_NRF52840
+config BOARD
+    default "open_micro_nrf52840"
+config BT_CTLR
+    default BT
+config USB_DEVICE_PRODUCT
+    default "Open Micro"
+config USB_DEVICE_MANUFACTURER
+    default "Open Micro Contributors"
+config USB_DEVICE_VID
+    default 0x1209
+config USB_DEVICE_PID
+    default 0x4D50
+endif

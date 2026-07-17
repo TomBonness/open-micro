@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+[workspace]
+resolver = "3"
+members = [
+  "crates/open-micro-protocol",
+  "crates/open-microd",
+  "crates/open-microctl",
+  "crates/open-micro-sim",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/open-micro/open-micro"
+
+[workspace.dependencies]
+anyhow = "1.0.98"
+async-trait = "0.1.88"
+btleplug = "0.12.0"
+clap = { version = "4.5.41", features = ["derive"] }
+futures = "0.3.31"
+hidapi = { version = "2.6.3", default-features = false, features = ["linux-static-hidraw", "macos-shared-device", "windows-native"] }
+open-micro-protocol = { path = "crates/open-micro-protocol" }
+libc = "0.2.174"
+rand = "0.9.1"
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0.140"
+tokio = { version = "1.46.1", features = ["full"] }
+tokio-util = { version = "0.7.15", features = ["codec"] }
+uuid = "1.17.0"
+
+tempfile = "3.20.0"

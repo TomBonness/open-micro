@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+if SHIELD_OPEN_MICRO
+config ZMK_KEYBOARD_NAME
+    default "Open Micro"
+config ZMK_STUDIO
+    default y
+config OPEN_MICRO_SERVICE
+    default y
+endif

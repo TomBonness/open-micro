@@ -1,0 +1,17 @@
+{
+  "joystick": {
+    "up": "Review the current changes for correctness and risks.",
+    "right": "Run the affected checks and fix any real failures.",
+    "down": "Debug the current failure and fix its root cause.",
+    "left": "Refactor the current code without changing behavior.",
+    "center": "Summarize the current task state and next action."
+  },
+  "command_lights": {
+    "command-1": "blue",
+    "command-2": "cyan",
+    "command-3": "amber",
+    "command-4": "purple",
+    "microphone": "red",
+    "command-6": "green"
+  }
+}

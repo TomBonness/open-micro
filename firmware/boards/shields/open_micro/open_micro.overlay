@@ -1,0 +1,133 @@
+/* SPDX-FileCopyrightText: 2026 Open Micro Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <physical_layouts.dtsi>
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/led/led.h>
+
+/ {
+    chosen {
+        zmk,kscan = &kscan0;
+        zmk,physical-layout = &open_micro_physical_layout;
+    };
+
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        debounce-press-ms = <5>;
+        debounce-release-ms = <5>;
+        input-gpios =
+            <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 5 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 6 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 7 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 8 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 9 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 10 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 12 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 13 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 15 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+            <&gpio1 0 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+    };
+
+    open_micro_transform: matrix_transform {
+        compatible = "zmk,matrix-transform";
+        rows = <1>;
+        columns = <13>;
+        map = <RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4) RC(0,5) RC(0,6)
+               RC(0,7) RC(0,8) RC(0,9) RC(0,10) RC(0,11) RC(0,12)>;
+    };
+
+    open_micro_physical_layout: physical_layout {
+        compatible = "zmk,physical-layout";
+        display-name = "Open Micro";
+        transform = <&open_micro_transform>;
+        kscan = <&kscan0>;
+        keys =
+            <&key_physical_attrs 100 100 100   0 0 0 0>,
+            <&key_physical_attrs 100 100 200   0 0 0 0>,
+            <&key_physical_attrs 100 100   0 100 0 0 0>,
+            <&key_physical_attrs 100 100 100 100 0 0 0>,
+            <&key_physical_attrs 100 100 200 100 0 0 0>,
+            <&key_physical_attrs 100 100 300 100 0 0 0>,
+            <&key_physical_attrs 100 100   0 200 0 0 0>,
+            <&key_physical_attrs 100 100 100 200 0 0 0>,
+            <&key_physical_attrs 100 100 200 200 0 0 0>,
+            <&key_physical_attrs 100 100 300 200 0 0 0>,
+            <&key_physical_attrs 200 100 100 300 0 0 0>,
+            <&key_physical_attrs 100 100 300 300 0 0 0>,
+            <&key_physical_attrs 100 100   0 300 0 0 0>;
+    };
+
+    encoder0: encoder {
+        compatible = "alps,ec11";
+        a-gpios = <&gpio0 29 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        b-gpios = <&gpio0 30 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        steps = <96>;
+        status = "okay";
+    };
+
+    sensors {
+        compatible = "zmk,keymap-sensors";
+        sensors = <&encoder0>;
+        triggers-per-rotation = <24>;
+    };
+
+    open_micro_controls: control_inputs {
+        compatible = "open-micro,controls";
+        encoder-press-gpios = <&gpio0 31 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        joystick-gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+                            <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+                            <&gpio0 24 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+                            <&gpio0 26 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
+                            <&gpio0 28 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        hold-to-clear-ms = <5000>;
+        debounce-ms = <5>;
+    };
+
+
+    behaviors {
+        om_touch: om_touch {
+            compatible = "zmk,behavior-open-micro";
+            #binding-cells = <1>;
+            action = <0>;
+        };
+        om_brightness: om_brightness {
+            compatible = "zmk,behavior-open-micro";
+            #binding-cells = <1>;
+            action = <1>;
+        };
+        om_effect_next: om_effect_next {
+            compatible = "zmk,behavior-open-micro";
+            #binding-cells = <1>;
+            action = <2>;
+        };
+        om_bond_clear: om_bond_clear {
+            compatible = "zmk,behavior-open-micro";
+            #binding-cells = <1>;
+            action = <3>;
+        };
+    };
+};
+
+&spi3 {
+    compatible = "nordic,nrf-spim";
+    status = "okay";
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+
+    rgb_strip: ws2812@0 {
+        compatible = "worldsemi,ws2812-spi";
+        reg = <0>;
+        spi-max-frequency = <4000000>;
+        spi-one-frame = <0x70>;
+        spi-zero-frame = <0x40>;
+        chain-length = <13>;
+        color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+    };
+};

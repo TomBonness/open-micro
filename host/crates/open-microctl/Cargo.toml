@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "open-microctl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+libc.workspace = true
+open-micro-protocol.workspace = true
+open-microd = { path = "../open-microd" }
+serde_json.workspace = true
+tokio.workspace = true

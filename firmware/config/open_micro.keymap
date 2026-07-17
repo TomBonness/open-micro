@@ -1,0 +1,42 @@
+/* SPDX-FileCopyrightText: 2026 Open Micro Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            display-name = "Base";
+            bindings = <
+                &kp F13  &kp F14  &kp F15       &kp F16       &kp F17
+                &kp F18  &kp LG(LS(P)) &kp LG(P) &kp LG(LS(F)) &kp LG(GRAVE)
+                &kp SPACE &kp ENTER &om_touch 0
+            >;
+        };
+
+        config_layer {
+            display-name = "Open Micro Config";
+            bindings = <
+                &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4
+                &out OUT_TOG &om_brightness (-1) &om_brightness 1 &om_effect_next 0 &studio_unlock
+                &om_bond_clear 0 &to 0 &trans
+            >;
+        };
+
+        user_layer_2 {
+            display-name = "User 2";
+            bindings = <&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans>;
+        };
+
+        user_layer_3 {
+            display-name = "User 3";
+            bindings = <&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans>;
+        };
+    };
+};

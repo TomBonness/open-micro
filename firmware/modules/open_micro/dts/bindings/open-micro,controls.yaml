@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: Open Micro direct encoder and joystick inputs
+compatible: "open-micro,controls"
+include: base.yaml
+properties:
+  encoder-press-gpios:
+    type: phandle-array
+    required: true
+  joystick-gpios:
+    type: phandle-array
+    required: true
+  hold-to-clear-ms:
+    type: int
+    required: true
+  debounce-ms:
+    type: int
+    required: true

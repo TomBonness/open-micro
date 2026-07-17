@@ -1,0 +1,54 @@
+/* SPDX-FileCopyrightText: 2026 Open Micro Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include "open_micro_nrf52840-pinctrl.dtsi"
+
+/ {
+    model = "Open Micro E73 nRF52840";
+    compatible = "open-micro,nrf52840";
+
+    chosen {
+        zephyr,code-partition = &code_partition;
+        zephyr,sram = &sram0;
+        zephyr,flash = &flash0;
+        zmk,battery = &vbatt;
+    };
+
+    vbatt: vbatt {
+        compatible = "zmk,battery-voltage-divider";
+        io-channels = <&adc 0>;
+        output-ohms = <330000>;
+        full-ohms = <1330000>;
+    };
+
+
+    open_micro_power: open_micro_power {
+        compatible = "open-micro,power";
+        led-enable-gpios = <&gpio1 4 GPIO_ACTIVE_HIGH>;
+        charger-mode-gpios = <&gpio1 6 GPIO_ACTIVE_HIGH>,
+                             <&gpio1 9 GPIO_ACTIVE_HIGH>;
+        charge-status-gpios = <&gpio1 10 GPIO_ACTIVE_LOW>;
+    };
+};
+
+&adc { status = "okay"; };
+&gpiote { status = "okay"; };
+&gpio0 { status = "okay"; };
+&gpio1 { status = "okay"; };
+&usbd { status = "okay"; };
+zephyr_udc0: &usbd { status = "okay"; };
+
+&flash0 {
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        sd_partition: partition@0 { reg = <0x00000000 0x00026000>; };
+        code_partition: partition@26000 { reg = <0x00026000 0x000c6000>; };
+        storage_partition: partition@ec000 { reg = <0x000ec000 0x00008000>; };
+        boot_partition: partition@f4000 { reg = <0x000f4000 0x0000c000>; };
+    };
+};

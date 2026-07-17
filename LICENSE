@@ -1,0 +1,7 @@
+Open Micro is distributed under three licenses:
+
+- Hardware design sources in hardware/ and mechanical/: CERN-OHL-S-2.0
+- Firmware, host software, integrations, and protocol tooling: Apache-2.0
+- Documentation: CC-BY-4.0
+
+The complete license texts are in LICENSES/. Third-party works retain their own licenses as recorded in NOTICE and source-level attribution files.

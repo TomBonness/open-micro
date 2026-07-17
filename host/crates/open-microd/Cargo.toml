@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "open-microd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+btleplug.workspace = true
+clap.workspace = true
+futures.workspace = true
+libc.workspace = true
+hidapi.workspace = true
+open-micro-protocol.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+open-micro-sim = { path = "../open-micro-sim" }

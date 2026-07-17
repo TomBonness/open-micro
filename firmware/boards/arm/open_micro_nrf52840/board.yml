@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+board:
+  name: open_micro_nrf52840
+  vendor: open_micro
+  socs:
+    - name: nrf52840

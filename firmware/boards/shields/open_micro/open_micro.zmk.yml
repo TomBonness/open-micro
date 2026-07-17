@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+file_format: "1"
+id: open_micro
+name: Open Micro
+type: shield
+url: https://github.com/open-micro/open-micro
+requires: [open_micro_nrf52840]
+features: [keys, studio, encoder, rgb, underglow]

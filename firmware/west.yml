@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+manifest:
+  version: "0.13"
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: adafruit
+      url-base: https://github.com/adafruit
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: edf5c0814fd3ea202e43aad2d68fd32e882a518c
+      path: firmware/zmk
+      import: app/west.yml
+    - name: Adafruit_nRF52_Bootloader
+      remote: adafruit
+      revision: c67f0bcf0fa8e841426335b1bbde91cda6ca1f50
+      path: firmware/bootloader
+  self:
+    path: .

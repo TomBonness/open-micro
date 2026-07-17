@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: Open Micro local lighting and guarded configuration actions
+compatible: "zmk,behavior-open-micro"
+include: one_param.yaml
+properties:
+  action:
+    type: int
+    required: true

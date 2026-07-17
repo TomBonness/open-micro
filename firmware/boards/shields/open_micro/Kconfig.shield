@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config SHIELD_OPEN_MICRO
+    def_bool $(shields_list_contains,open_micro)

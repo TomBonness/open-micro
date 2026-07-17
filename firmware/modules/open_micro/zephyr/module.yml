@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+name: open_micro
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    board_root: ../..
+    dts_root: .

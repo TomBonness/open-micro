@@ -1,0 +1,42 @@
+Open Micro third-party notices
+
+Open Micro is an original project. Product names, component part numbers, supplier
+identifiers, and trademarks are used only to identify compatible parts and factual
+engineering references; their owners do not endorse this project.
+
+Lucide Icons
+------------
+The 32 SVG sources under mechanical/keycaps/icons/src are pinned derivatives from
+Lucide commit b442632ee6fe6250bf24fef026e44244a33812c9. They remain under the ISC
+license and copyright notices in mechanical/keycaps/icons/LICENSE-ISC.txt. Exact
+source URLs and SHA-256 digests are in mechanical/keycaps/icons/icons.lock.json.
+
+KiCad libraries
+---------------
+The editable KiCad sources reference standard KiCad symbol and footprint library
+identifiers. KiCad library assets are distributed by the KiCad project under
+CC-BY-SA-4.0 with the KiCad libraries exception. Standard libraries themselves are
+not vendored here. See https://www.kicad.org/libraries/license/.
+
+Firmware upstreams
+------------------
+firmware/west.yml and firmware/versions.lock pin ZMK, Zephyr, and their upstream
+dependencies. firmware/bootloader-config contains an Open Micro board definition
+for Adafruit nRF52 Bootloader 0.11.0. Upstream source code is not vendored; each
+upstream retains the license and notices at its pinned repository revision.
+
+Component references
+--------------------
+The E73-2G4M08S1C footprint and radio constraints were authored for Open Micro from
+the EBYTE module datasheet linked in hardware/electronics.json. Other footprints,
+pin mappings, land patterns, and electrical values were authored from the named
+manufacturers' public datasheets and part specifications. Datasheets are factual
+references and are not redistributed in this repository.
+
+Host binary dependencies
+------------------------
+The release builder generates host/<platform>/THIRD_PARTY-NOTICES.txt from the
+locked Cargo dependency graph and resolved crate license files. For the small set
+of crates whose published Cargo archives omit a workspace-level license file,
+`LICENSES/cargo/` pins the exact upstream notice from the crate's recorded source
+revision; the release builder fails closed for any unrecognized omission.

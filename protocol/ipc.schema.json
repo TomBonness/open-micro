@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-micro.dev/protocol/ipc.schema.json",
+  "title": "Open Micro local IPC v1",
+  "oneOf": [
+    { "$ref": "#/$defs/register" },
+    { "$ref": "#/$defs/unregister" },
+    { "$ref": "#/$defs/agent_state" },
+    { "$ref": "#/$defs/set_led" },
+    { "$ref": "#/$defs/release_led" },
+    { "$ref": "#/$defs/subscribe_controls" },
+    { "$ref": "#/$defs/heartbeat" },
+    { "$ref": "#/$defs/bootloader" },
+    { "$ref": "#/$defs/registered" },
+    { "$ref": "#/$defs/device_state" },
+    { "$ref": "#/$defs/control_event" },
+    { "$ref": "#/$defs/selected" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "version": { "type": "integer", "const": 1 },
+    "client_id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "control": { "type": "integer", "minimum": 0, "maximum": 20 },
+    "led_control": { "type": "integer", "minimum": 0, "maximum": 12 },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "effect": { "enum": ["off", "solid", "breathe", "blink", "pulse", "rainbow"] },
+    "state": { "enum": ["idle", "thinking", "running", "waiting", "done", "error"] },
+    "register": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "type", "client_id", "label", "kind"],
+      "properties": {
+        "v": { "$ref": "#/$defs/version" }, "type": { "const": "register" },
+        "client_id": { "$ref": "#/$defs/client_id" }, "label": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["agent", "producer", "cli"] }
+      }
+    },
+    "unregister": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "unregister" }, "client_id": { "$ref": "#/$defs/client_id" } }
+    },
+    "agent_state": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id", "state"],
+      "properties": {
+        "v": { "$ref": "#/$defs/version" }, "type": { "const": "agent_state" }, "client_id": { "$ref": "#/$defs/client_id" },
+        "state": { "$ref": "#/$defs/state" }, "detail": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "set_led": {
+      "type": "object", "additionalProperties": false,
+      "required": ["v", "type", "control", "effect", "primary", "period_ms", "brightness", "ttl_seconds"],
+      "properties": {
+        "v": { "$ref": "#/$defs/version" }, "type": { "const": "set_led" }, "control": { "$ref": "#/$defs/led_control" },
+        "effect": { "$ref": "#/$defs/effect" }, "primary": { "$ref": "#/$defs/color" }, "secondary": { "$ref": "#/$defs/color" },
+        "period_ms": { "type": "integer", "minimum": 0, "maximum": 60000 }, "brightness": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "ttl_seconds": { "type": "integer", "minimum": 0, "maximum": 255 }
+      }
+    },
+    "release_led": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "control"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "release_led" }, "control": { "$ref": "#/$defs/led_control" } }
+    },
+    "subscribe_controls": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id", "enabled"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "subscribe_controls" }, "client_id": { "$ref": "#/$defs/client_id" }, "enabled": { "type": "boolean" } }
+    },
+    "heartbeat": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "heartbeat" }, "client_id": { "$ref": "#/$defs/client_id" } }
+    },
+    "bootloader": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "bootloader" } }
+    },
+    "registered": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id", "slot"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "registered" }, "client_id": { "$ref": "#/$defs/client_id" }, "slot": { "type": ["integer", "null"], "minimum": 0, "maximum": 5 } }
+    },
+    "device_state": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "connected", "transport", "battery_percent", "charging"],
+      "properties": {
+        "v": { "$ref": "#/$defs/version" }, "type": { "const": "device_state" }, "connected": { "type": "boolean" },
+        "transport": { "type": ["string", "null"], "enum": ["usb", "ble", "sim", null] },
+        "battery_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 }, "charging": { "type": "boolean" }
+      }
+    },
+    "control_event": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "control", "event", "value", "selected_client_id"],
+      "properties": {
+        "v": { "$ref": "#/$defs/version" }, "type": { "const": "control_event" }, "control": { "$ref": "#/$defs/control" },
+        "event": { "enum": ["press", "release", "rotate"] }, "value": { "type": "integer", "minimum": -32768, "maximum": 32767 },
+        "selected_client_id": { "anyOf": [{ "$ref": "#/$defs/client_id" }, { "type": "null" }] }
+      }
+    },
+    "selected": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "client_id", "slot"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "selected" }, "client_id": { "anyOf": [{ "$ref": "#/$defs/client_id" }, { "type": "null" }] }, "slot": { "type": ["integer", "null"], "minimum": 0, "maximum": 5 } }
+    },
+    "error": {
+      "type": "object", "additionalProperties": false, "required": ["v", "type", "code", "message"],
+      "properties": { "v": { "$ref": "#/$defs/version" }, "type": { "const": "error" }, "code": { "type": "string", "minLength": 1, "maxLength": 64 }, "message": { "type": "string", "minLength": 1, "maxLength": 512 } }
+    }
+  }
+}

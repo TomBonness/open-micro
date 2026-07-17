@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: Open Micro LED rail and charger interface
+compatible: "open-micro,power"
+include: base.yaml
+properties:
+  led-enable-gpios:
+    type: phandle-array
+    required: true
+  charger-mode-gpios:
+    type: phandle-array
+    required: true
+  charge-status-gpios:
+    type: phandle-array
+    required: true

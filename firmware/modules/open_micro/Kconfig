@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig OPEN_MICRO_SERVICE
+    bool "Open Micro vendor protocol and RGB service"
+    default y
+    select LED_STRIP
+    select WS2812_STRIP
+    select SPI
+    select USB_HID_DEVICE
+    select PM_DEVICE
+    select POWEROFF
+    select ZMK_PM_DEVICE_SUSPEND_RESUME
+
+if OPEN_MICRO_SERVICE
+config OPEN_MICRO_FRAME_HZ
+    int "RGB effect frame rate"
+    range 30 120
+    default 60
+config OPEN_MICRO_USB_CHARGING_LIMIT_MA
+    int "USB charging LED current limit in milliamps"
+    default 180
+config OPEN_MICRO_USB_CHARGED_LIMIT_MA
+    int "USB charged LED current limit in milliamps"
+    default 250
+config OPEN_MICRO_BATTERY_LIMIT_MA
+    int "Battery LED current limit in milliamps"
+    default 120
+config OPEN_MICRO_BATTERY_DECORATIVE_TIMEOUT_S
+    int "Battery decorative effect timeout in seconds"
+    default 30
+config OPEN_MICRO_DEEP_SLEEP_TIMEOUT_S
+    int "Battery inactivity timeout before system off in seconds"
+    range 60 86400
+    default 1800
+config OPEN_MICRO_TELEMETRY_INTERVAL_S
+    int "Power telemetry interval in seconds"
+    range 1 300
+    default 60
+endif

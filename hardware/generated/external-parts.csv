@@ -1,0 +1,8 @@
+Item,Part,Qty,Buy,Supplier,Critical check
+protected LiPo battery,EEMB LP503040 600mAh with PCM and JST-PH-2,1,2,EEMB direct or EEMB storefront,maximum 42x32x5.5mm; red wire must land on J2 pin 1
+MX switches,"Cherry MX-compatible 3-pin or 5-pin, SMD/transparent housing preferred",12,15,Kailh or Cherry authorized keyboard retailer,full-height MX; no low-profile switches
+2u stabilizer,Cherry-style plate-mount 2u stabilizer,1,2,KBDfans or CannonKeys,"plate-mount, 23.8mm wire spacing"
+keycaps,11x 1u plus 1x 2u Open Micro two-color icon caps,12,1,JLC3DP MJF prototype; Signature Plastics doubleshot production quote,print fit coupon before full keycap order
+fasteners,M2x6 socket-head screws plus M2 heat-set inserts for printed enclosure,4,10,McMaster-Carr,CNC enclosure is tapped M2 and does not use inserts
+touch puck,2mm translucent polycarbonate puck from touch-puck.step,1,2,JLC3DP or laser-cut locally,no metal within 5mm of touch electrode
+rubber feet,8mm x 2mm self-adhesive silicone feet,4,8,McMaster-Carr,fit in generated recesses

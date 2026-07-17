@@ -1,0 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+open-micro	Open Micro Contributors

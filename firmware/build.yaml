@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+include:
+  - board: open_micro_nrf52840
+    shield: open_micro
+    cmake-args: -DZMK_CONFIG=${GITHUB_WORKSPACE}/firmware/config
+    snippet: zmk-usb-logging

@@ -1,0 +1,488 @@
+{
+  "$defs": {
+    "agent_state": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "detail": {
+          "maxLength": 512,
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "type": {
+          "const": "agent_state"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id",
+        "state"
+      ],
+      "type": "object"
+    },
+    "bootloader": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "bootloader"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type"
+      ],
+      "type": "object"
+    },
+    "client_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "type": "string"
+    },
+    "color": {
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "type": "string"
+    },
+    "control": {
+      "maximum": 20,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "control_event": {
+      "additionalProperties": false,
+      "properties": {
+        "control": {
+          "$ref": "#/$defs/control"
+        },
+        "event": {
+          "enum": [
+            "press",
+            "release",
+            "rotate"
+          ]
+        },
+        "selected_client_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/client_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "control_event"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        },
+        "value": {
+          "maximum": 32767,
+          "minimum": -32768,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "control",
+        "event",
+        "value",
+        "selected_client_id"
+      ],
+      "type": "object"
+    },
+    "device_state": {
+      "additionalProperties": false,
+      "properties": {
+        "battery_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "charging": {
+          "type": "boolean"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "transport": {
+          "enum": [
+            "usb",
+            "ble",
+            "sim",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "device_state"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "connected",
+        "transport",
+        "battery_percent",
+        "charging"
+      ],
+      "type": "object"
+    },
+    "effect": {
+      "enum": [
+        "off",
+        "solid",
+        "breathe",
+        "blink",
+        "pulse",
+        "rainbow"
+      ]
+    },
+    "error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "const": "error"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "heartbeat": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "type": {
+          "const": "heartbeat"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id"
+      ],
+      "type": "object"
+    },
+    "led_control": {
+      "maximum": 12,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "register": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "producer",
+            "cli"
+          ],
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "const": "register"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id",
+        "label",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "registered": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "slot": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "registered"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id",
+        "slot"
+      ],
+      "type": "object"
+    },
+    "release_led": {
+      "additionalProperties": false,
+      "properties": {
+        "control": {
+          "$ref": "#/$defs/led_control"
+        },
+        "type": {
+          "const": "release_led"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "control"
+      ],
+      "type": "object"
+    },
+    "selected": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/client_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "const": "selected"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id",
+        "slot"
+      ],
+      "type": "object"
+    },
+    "set_led": {
+      "additionalProperties": false,
+      "properties": {
+        "brightness": {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "control": {
+          "$ref": "#/$defs/led_control"
+        },
+        "effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "period_ms": {
+          "maximum": 60000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "primary": {
+          "$ref": "#/$defs/color"
+        },
+        "secondary": {
+          "$ref": "#/$defs/color"
+        },
+        "ttl_seconds": {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "const": "set_led"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "control",
+        "effect",
+        "primary",
+        "period_ms",
+        "brightness",
+        "ttl_seconds"
+      ],
+      "type": "object"
+    },
+    "state": {
+      "enum": [
+        "idle",
+        "thinking",
+        "running",
+        "waiting",
+        "done",
+        "error"
+      ]
+    },
+    "subscribe_controls": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "type": {
+          "const": "subscribe_controls"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id",
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "unregister": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/client_id"
+        },
+        "type": {
+          "const": "unregister"
+        },
+        "v": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "client_id"
+      ],
+      "type": "object"
+    },
+    "version": {
+      "const": 1,
+      "type": "integer"
+    }
+  },
+  "$id": "https://open-micro.dev/protocol/ipc.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/register"
+    },
+    {
+      "$ref": "#/$defs/unregister"
+    },
+    {
+      "$ref": "#/$defs/agent_state"
+    },
+    {
+      "$ref": "#/$defs/set_led"
+    },
+    {
+      "$ref": "#/$defs/release_led"
+    },
+    {
+      "$ref": "#/$defs/subscribe_controls"
+    },
+    {
+      "$ref": "#/$defs/heartbeat"
+    },
+    {
+      "$ref": "#/$defs/bootloader"
+    },
+    {
+      "$ref": "#/$defs/registered"
+    },
+    {
+      "$ref": "#/$defs/device_state"
+    },
+    {
+      "$ref": "#/$defs/control_event"
+    },
+    {
+      "$ref": "#/$defs/selected"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ],
+  "title": "Open Micro local IPC v1"
+}

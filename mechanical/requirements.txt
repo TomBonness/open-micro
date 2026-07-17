@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+cadquery==2.6.1
+cairosvg==2.8.2
+pillow==11.3.0
+shapely==2.1.1
+svgpathtools==1.7.1
+trimesh==4.7.4

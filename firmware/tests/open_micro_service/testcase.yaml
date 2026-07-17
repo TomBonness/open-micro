@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Open Micro Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+tests:
+  open_micro.protocol:
+    platform_allow: native_sim native_sim_64
+    integration_platforms: [native_sim_64]
+    tags: open_micro protocol rgb power lease
