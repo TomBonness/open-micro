@@ -16,6 +16,7 @@ This repository targets a DIY/JLCPCB **revision 0.1 first article**. Design-rule
 - Rust daemon, strict CLI, and full packet/control simulator.
 - OMP extension mapping lifecycle state to per-agent lights and hardware controls back to the active session.
 - Parametric printed and CNC enclosure variants, plate, knob, joystick cap, touch puck, MX fit coupon, and 32 attributed Lucide keycap legends.
+- Complete 138-part product assembly in STEP, named/color GLB, and multi-object 3MF, with validated fit metadata plus hero and transparent cutaway renders.
 - Deterministic protocol, electronics, CAD, and release exporters with SHA-256 manifests.
 
 ## Start without hardware

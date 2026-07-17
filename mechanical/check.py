@@ -124,12 +124,18 @@ def expected_artifacts(icon_names: list[str]) -> set[str]:
             "reference/component-envelopes.step",
             "assembly/assembled.step",
             "assembly/exploded.step",
+            "assembly/full-assembly.step",
+            "assembly/full-assembly.glb",
+            "assembly/full-assembly.3mf",
+            "assembly/full-assembly-spec.json",
             "drawings/enclosure-dimensions.svg",
             "drawings/enclosure-dimensions.pdf",
         }
     )
     for name in ("top", "bottom", "exploded", "printed", "silver-anodized", "keycap-test-set"):
         expected.add(f"renders/{name}.svg")
+        expected.add(f"renders/{name}.png")
+    for name in ("full-assembly-hero", "full-assembly-cutaway"):
         expected.add(f"renders/{name}.png")
     for name in ("blank-1u", "blank-2u", "fit-coupon"):
         for suffix in ("step", "stl", "3mf"):
@@ -299,10 +305,19 @@ pcb_top = pcb_bottom + pcb["size"][2]
 require(close(enclosure["base_height"] - pcb_top, LAYOUT["clearance_checks"]["plate_to_pcb"]), "plate-to-PCB gap differs")
 battery_top = LAYOUT["battery"]["cavity_center"][2] + LAYOUT["battery"]["part_size"][2] / 2
 require(pcb_bottom - battery_top >= minimum_gap, "battery cavity collides with PCB")
-require(LAYOUT["fasteners"]["minimum_engagement"] <= 4.2, "printed insert depth is insufficient")
+screw_engagement = LAYOUT["fasteners"]["screw_length"] - pcb["size"][2]
+require(screw_engagement >= LAYOUT["fasteners"]["minimum_engagement"], "M2 screw engagement is insufficient")
+require(LAYOUT["fasteners"]["printed_insert_depth"] >= screw_engagement, "printed insert bore is too shallow")
+require(LAYOUT["fasteners"]["cnc_tap_depth"] >= screw_engagement, "CNC tap depth is too shallow")
+require(LAYOUT["fasteners"]["plate_head_clearance"] >= LAYOUT["fasteners"]["screw_head_diameter"] + 0.4, "plate access hole does not clear M2 head")
+require(pcb_top + LAYOUT["fasteners"]["screw_head_height"] < enclosure["base_height"], "M2 screw head reaches plate")
 for x, y in LAYOUT["fasteners"]["centers"]:
     require(pcb["origin"][0] < x < pcb["origin"][0] + pcb["size"][0], f"fastener x outside PCB: {x}")
     require(pcb["origin"][1] < y < pcb["origin"][1] + pcb["size"][1], f"fastener y outside PCB: {y}")
+    boss_to_touch_window = math.hypot(x - touch_window["center"][0], y - touch_window["center"][1]) - (
+        3.2 + touch_window["diameter"] / 2 + enclosure["cnc_clearance"]
+    )
+    require(boss_to_touch_window >= enclosure["cnc_clearance"], f"M2 boss intersects touch window at {x},{y}")
 pcb_source = (ROOT / "hardware/kicad/open-micro.kicad_pcb").read_text()
 hole_diameter = pcb["mounting_hole_diameter"]
 for index, (x, y) in enumerate(LAYOUT["fasteners"]["centers"], 1):
@@ -378,8 +393,18 @@ if root_manifest.is_file():
 require(actual == expected, f"mechanical artifact inventory differs; missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
 require(all((OUTPUT / relative).stat().st_size > 0 for relative in expected), "mechanical artifact is empty")
 counts = Counter(Path(relative).suffix for relative in expected)
-required_counts = {".step": 81, ".stl": 77, ".3mf": 42, ".svg": 39, ".png": 6, ".dxf": 1, ".pdf": 1, ".json": 2 + int(root_manifest.is_file())}
+required_counts = {".step": 82, ".stl": 77, ".3mf": 43, ".glb": 1, ".svg": 39, ".png": 8, ".dxf": 1, ".pdf": 1, ".json": 3 + int(root_manifest.is_file())}
 require(counts == required_counts, f"mechanical artifact counts differ: {dict(sorted(counts.items()))}")
+assembly_spec = json.loads((OUTPUT / "assembly/full-assembly-spec.json").read_text())
+require(assembly_spec["format"] == "open-micro-full-assembly-v1", "full assembly specification format differs")
+require(assembly_spec["validation"]["passed"], "full assembly fit validation failed")
+require(assembly_spec["counts"] == {"fasteners": 4, "feet": 4, "mx_switches": 12, "parts": 138, "rgb_leds": 13}, "full assembly part inventory differs")
+require(assembly_spec["validation"]["external_collision_pairs"] == [], "full assembly external controls collide")
+require(assembly_spec["validation"]["fastener_external_collision_pairs"] == [], "full assembly fasteners collide with controls")
+require(close(assembly_spec["validation"]["plate_to_pcb_gap_mm"], LAYOUT["clearance_checks"]["plate_to_pcb"]), "full assembly plate-to-PCB gap differs")
+require(assembly_spec["validation"]["screw_thread_engagement_mm"] >= LAYOUT["fasteners"]["minimum_engagement"], "full assembly screw engagement differs")
+require((OUTPUT / "assembly/full-assembly.glb").read_bytes()[:4] == b"glTF", "full assembly GLB is invalid")
+require((OUTPUT / "assembly/full-assembly.step").read_text(errors="strict").startswith("ISO-10303-21;"), "full assembly STEP is invalid")
 
 manifest = json.loads((OUTPUT / "keycaps/manifest.json").read_text())
 require([item["name"] for item in manifest["icons"]] == icon_names, "generated icon inventory differs")
@@ -428,7 +453,8 @@ meshes: dict[str, trimesh.Trimesh] = {}
 for relative in sorted(path for path in expected if path.endswith(".stl")):
     meshes[relative] = verify_mesh(OUTPUT / relative)
 for relative in sorted(path for path in expected if path.endswith(".3mf")):
-    verify_3mf(OUTPUT / relative, 2 if relative.startswith("keycaps/two-color/") else 1)
+    object_count = 138 if relative == "assembly/full-assembly.3mf" else 2 if relative.startswith("keycaps/two-color/") else 1
+    verify_3mf(OUTPUT / relative, object_count)
 for relative in sorted(path for path in expected if path.endswith(".step")):
     path = OUTPUT / relative
     require(path.stat().st_size > 1024 and "2026-07-15T00:00:00" in path.read_text(errors="strict")[:1000], f"STEP normalization differs: {path}")
@@ -473,7 +499,7 @@ require_section_opening(plate_loops, tuple(controls["touch"]["center"]), (14.3, 
 require_section_opening(plate_loops, tuple(controls["encoder"]["center"]), (7.2, 7.2), "encoder")
 require_section_opening(plate_loops, tuple(controls["joystick"]["center"]), (9.0, 9.0), "joystick")
 for index, center in enumerate(LAYOUT["fasteners"]["centers"], 1):
-    require_section_opening(plate_loops, tuple(center), (hole_diameter, hole_diameter), f"M2 mounting hole H{index}")
+    require_section_opening(plate_loops, tuple(center), (LAYOUT["fasteners"]["plate_head_clearance"],) * 2, f"M2 head access H{index}")
 
 coupon_loops = section_loops(meshes["keycaps/fit-coupon.stl"], 1.0, "fit coupon")
 require(len(coupon_loops) == 10, f"fit-coupon section loop count differs: {len(coupon_loops)}")

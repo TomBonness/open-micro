@@ -58,7 +58,7 @@ def shell(wall: float, clearance: float, cnc: bool) -> cq.Workplane:
     boss_h = boss_top - floor
     boss_outer = 3.2 if cnc else 3.5
     bore = FASTENERS["cnc_tap_drill"] if cnc else FASTENERS["printed_insert_hole"]
-    bore_depth = 5.0 if cnc else 4.2
+    bore_depth = FASTENERS["cnc_tap_depth"] if cnc else FASTENERS["printed_insert_depth"]
     for x, y in FASTENERS["centers"]:
         boss = cq.Workplane("XY").circle(boss_outer).extrude(boss_h)
         body = body.union(at(boss, x, y, floor))
@@ -105,7 +105,7 @@ def plate() -> cq.Workplane:
             result = result.cut(at(cq.Workplane("XY").circle(3.6).extrude(thickness + 2.0), x, y, -1.0))
         elif control["name"] == "joystick":
             result = result.cut(at(cq.Workplane("XY").circle(4.5).extrude(thickness + 2.0), x, y, -1.0))
-    hole_diameter = LAYOUT["pcb"]["mounting_hole_diameter"]
+    hole_diameter = FASTENERS["plate_head_clearance"]
     for x, y in FASTENERS["centers"]:
         result = result.cut(at(cq.Workplane("XY").circle(hole_diameter / 2).extrude(thickness + 2.0), x, y, -1.0))
     return result

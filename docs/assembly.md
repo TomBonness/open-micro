@@ -91,11 +91,23 @@ python3.12 -m venv .venv-cad
 
 ### Plate and controls
 
-- Cut `plate/frosted-pc-plate.dxf` from 1.5 mm frosted polycarbonate.
+- Cut `plate/frosted-pc-plate.dxf` from 1.5 mm frosted polycarbonate. The four 4.2 mm holes are driver/head access for the PCB fasteners; they do not clamp the plate.
 - Verify the Cherry plate cutouts and 2u stabilizer fit on scrap before the final plate.
 - Print `keycaps/fit-coupon` first. Test the five encoded cross/arm pairs, enter the approved pair in `mechanical/keycaps/fit.json`, regenerate, and inspect the manifest dimensions before producing the full cap set.
 - Press the knob onto the 6 mm D-shaft without loading the encoder bushing. Confirm at least 0.8 mm nominal keycap clearance.
 - Confirm the joystick cap actuates all five positions and does not bottom on the plate; nominal down-travel clearance is 1.2 mm.
+
+### Full product CAD and renders
+
+Run `python3 mechanical/export.py --output mechanical/generated` with the pinned CAD environment. The complete source model is `mechanical/cad/full_assembly.py`; it reuses the same enclosure, plate, keycap, and layout parameters as the fabrication files.
+
+- `assembly/full-assembly.step`: neutral multi-solid CAD for FreeCAD, Fusion, SolidWorks, Onshape, and supplier review.
+- `assembly/full-assembly.glb`: named, colored product assembly for Blender, web viewers, and downstream rendering.
+- `assembly/full-assembly.3mf`: multi-object mesh assembly preserving part names and colors.
+- `assembly/full-assembly-spec.json`: part/material inventory, stack dimensions, measured clearances, and collision results.
+- `renders/full-assembly-hero.png` and `renders/full-assembly-cutaway.png`: 2000 × 1500 reference renders generated from the same assembly geometry.
+
+The exporter fails if controls, keycaps, or fasteners collide; the battery intersects the enclosure; the plate/PCB stack changes; screw engagement drops below 4.0 mm; or the exterior envelope departs from 96 × 96 mm. These checks are design verification, not a substitute for the unperformed physical first-article qualification.
 
 ## 6. Assembly order
 
@@ -105,9 +117,9 @@ python3.12 -m venv .venv-cad
 4. Solder the keyed battery connector, encoder, and hot-swap sockets. The reset switch and joystick are SMT BOM parts and must already be present on the PCBA. Wash only with processes compatible with the encoder, sockets, and touch controller.
 5. Fit the stabilizer into the plate, then install switches through the plate into the sockets. Support every socket from below during first insertion.
 6. Fit the RF window and touch-floor polymer parts without conductive adhesive in either keepout.
-7. Seat the PCB in the bottom. Verify USB, slide-switch, reset-pinhole, battery, encoder, and joystick alignment before tightening.
+7. Seat the PCB/plate/switch assembly in the bottom. Verify USB, slide-switch, reset-pinhole, battery, encoder, and joystick alignment.
 8. Route the battery lead away from sharp edges, the encoder, switches, and screw bosses. Verify connector polarity at both ends before insertion.
-9. Tighten M2 screws evenly; do not bow the polycarbonate plate. Fit feet and perform the mechanical checklist.
+9. Tighten four M2 × 6 mm socket-head screws through the plate access holes into the PCB bosses. The heads clamp the PCB below the plate; MX switch clips retain the plate. Fit feet and perform the mechanical checklist.
 10. Only after the enclosure passes inspection, connect the protected battery and run the full qualification sequence.
 
 ## 7. Source links and substitutions

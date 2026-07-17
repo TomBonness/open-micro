@@ -76,7 +76,7 @@ Perform for both printed and CNC/polycarbonate first articles.
 - [ ] Stabilizer travels freely and the 2u microphone key returns consistently.
 - [ ] Encoder knob clears adjacent keycap by nominal 0.8 mm throughout rotation; joystick cap retains 1.2 mm down-travel clearance.
 - [ ] USB plug, slide switch, reset pinhole, touch puck, battery connector, and SWD access remain usable after closure.
-- [ ] Four M2 fasteners reach at least 4.0 mm engagement without bottoming, deforming bosses, or touching the battery.
+- [ ] Four M2 × 6 mm PCB fasteners reach at least 4.0 mm engagement without bottoming, deforming bosses, or touching the battery; all heads remain below the plate.
 - [ ] Feet sit flat; the unit does not rock or slide under normal key force.
 - [ ] Battery can be replaced without desoldering and cannot be pinched, punctured, or abraded.
 - [ ] CNC external finish, 0.2–0.4 mm edge breaks, anodize masking, threads, and polymer inserts meet drawing notes.

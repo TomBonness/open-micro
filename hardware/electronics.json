@@ -116,7 +116,7 @@
     { "item": "MX switches", "part": "Cherry MX-compatible 3-pin or 5-pin, SMD/transparent housing preferred", "qty": 12, "buy": 15, "supplier": "Kailh or Cherry authorized keyboard retailer", "critical_check": "full-height MX; no low-profile switches" },
     { "item": "2u stabilizer", "part": "Cherry-style plate-mount 2u stabilizer", "qty": 1, "buy": 2, "supplier": "KBDfans or CannonKeys", "critical_check": "plate-mount, 23.8mm wire spacing" },
     { "item": "keycaps", "part": "11x 1u plus 1x 2u Open Micro two-color icon caps", "qty": 12, "buy": 1, "supplier": "JLC3DP MJF prototype; Signature Plastics doubleshot production quote", "critical_check": "print fit coupon before full keycap order" },
-    { "item": "fasteners", "part": "M2x6 socket-head screws plus M2 heat-set inserts for printed enclosure", "qty": 4, "buy": 10, "supplier": "McMaster-Carr", "critical_check": "CNC enclosure is tapped M2 and does not use inserts" },
+    { "item": "fasteners", "part": "M2x6 socket-head screws plus M2 heat-set inserts for printed enclosure", "qty": 4, "buy": 10, "supplier": "McMaster-Carr", "critical_check": "4.0mm minimum thread engagement; screw heads clamp the PCB below the plate access holes" },
     { "item": "touch puck", "part": "2mm translucent polycarbonate puck from touch-puck.step", "qty": 1, "buy": 2, "supplier": "JLC3DP or laser-cut locally", "critical_check": "no metal within 5mm of touch electrode" },
     { "item": "rubber feet", "part": "8mm x 2mm self-adhesive silicone feet", "qty": 4, "buy": 8, "supplier": "McMaster-Carr", "critical_check": "fit in generated recesses" }
   ],

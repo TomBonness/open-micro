@@ -29,6 +29,7 @@ def export(output: Path) -> None:
     output.mkdir(parents=True)
     run([sys.executable, "mechanical/cad/open_micro.py", "--output", str(output)])
     run([sys.executable, "mechanical/cad/keycaps.py", "--output", str(output)])
+    run([sys.executable, "mechanical/cad/full_assembly.py", "--output", str(output)])
     run([sys.executable, "mechanical/check.py", "--output", str(output)])
     for path in output.rglob("*"):
         if path.is_file():
