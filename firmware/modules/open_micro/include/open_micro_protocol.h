@@ -5,10 +5,10 @@
 #include <stdint.h>
 
 #define OM_PROTOCOL_MAJOR 1u
-#define OM_PROTOCOL_MINOR 0u
+#define OM_PROTOCOL_MINOR 1u
 #define OM_PACKET_SIZE 20u
 #define OM_MAX_PAYLOAD 16u
-#define OM_CONTROL_COUNT 21u
+#define OM_CONTROL_COUNT 16u
 #define OM_LED_COUNT 13u
 #define OM_USB_VID 4617u
 #define OM_USB_PID 19792u
@@ -72,11 +72,6 @@ enum om_control_id {
     OM_CONTROL_ENCODER_CCW = 13,
     OM_CONTROL_ENCODER_CW = 14,
     OM_CONTROL_ENCODER_PRESS = 15,
-    OM_CONTROL_JOYSTICK_UP = 16,
-    OM_CONTROL_JOYSTICK_RIGHT = 17,
-    OM_CONTROL_JOYSTICK_DOWN = 18,
-    OM_CONTROL_JOYSTICK_LEFT = 19,
-    OM_CONTROL_JOYSTICK_CENTER = 20,
 };
 
 struct om_packet { uint8_t version; uint8_t type; uint8_t sequence; uint8_t payload_length; uint8_t payload[16]; };

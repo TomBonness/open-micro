@@ -9,7 +9,7 @@ void om_platform_enter_bootloader(void) { booted = true; }
 void om_platform_apply_led_frame(const struct om_rgb frame[OM_LED_COUNT]) { (void)frame; }
 
 static void make(uint8_t type, uint8_t length, uint8_t packet[OM_PACKET_SIZE]) {
-    memset(packet, 0, OM_PACKET_SIZE); packet[0] = 1; packet[1] = type; packet[2] = 42; packet[3] = length;
+    memset(packet, 0, OM_PACKET_SIZE); packet[0] = OM_PROTOCOL_MAJOR; packet[1] = type; packet[2] = 42; packet[3] = length;
 }
 ZTEST(open_micro, test_packet_rejection_and_ack) {
     struct om_service service; uint8_t in[OM_PACKET_SIZE], out[OM_PACKET_SIZE]; om_service_init(&service);

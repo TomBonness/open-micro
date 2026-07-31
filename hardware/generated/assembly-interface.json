@@ -1,0 +1,686 @@
+{
+  "assembly": {
+    "mating_order": [
+      "sister",
+      "JBOT",
+      "JTOP",
+      "top"
+    ],
+    "pcba": "Per-board JLCPCB SMT quotation; HAND and DNP rows excluded from CPL"
+  },
+  "board_files": {
+    "sister": "hardware/kicad/open-micro-sister.kicad_pcb",
+    "top": "hardware/kicad/open-micro-top.kicad_pcb"
+  },
+  "boards": {
+    "sister": {
+      "antenna_keepout": {
+        "all_copper_layers": true,
+        "height_mm": 3.0,
+        "width_mm": 13.0,
+        "x_mm": 59.5,
+        "y_mm": 90.75
+      },
+      "corner_radius_mm": 8.5,
+      "hdi_microvia": {
+        "diameter_mm": 0.25,
+        "drill_mm": 0.1,
+        "layers": [
+          "F.Cu",
+          "In1.Cu"
+        ],
+        "net": "GND",
+        "pin": 16,
+        "process": "1-step HDI laser-drilled, resin-filled, and copper-capped via-in-pad",
+        "reference": "JBOT",
+        "required": true
+      },
+      "height_mm": 91.0,
+      "id": "sister",
+      "layers": 4,
+      "name": "sister_pcb",
+      "origin_x_mm": 2.5,
+      "origin_y_mm": 2.5,
+      "outer_copper_mm": 0.035,
+      "outer_dielectric_er": 4.4,
+      "outer_dielectric_mm": 0.2104,
+      "outline_source": "placed component and perimeter-emitter courtyards",
+      "solder_mask": "matte black both sides",
+      "stackup": "JLC04161H-7628",
+      "surface_finish": "ENIG",
+      "thickness_mm": 1.6,
+      "usb_diff_impedance_ohm": 90,
+      "usb_gap_mm": 0.15,
+      "usb_layer": "F.Cu",
+      "usb_max_delta_mm": 0.25,
+      "usb_reference_plane": "In1.Cu",
+      "usb_transition_vias_per_net": 2,
+      "usb_width_mm": 0.25,
+      "width_mm": 91.0
+    },
+    "top": {
+      "antenna_keepout": {
+        "all_copper_layers": true,
+        "height_mm": 9.0,
+        "width_mm": 24.0,
+        "x_mm": 54.0,
+        "y_mm": 87.0
+      },
+      "corner_radius_mm": 11.0,
+      "height_mm": 96.0,
+      "id": "top",
+      "layers": 4,
+      "name": "top_control_pcb",
+      "outer_copper_mm": 0.035,
+      "outer_dielectric_er": 4.4,
+      "outer_dielectric_mm": 0.2104,
+      "solder_mask": "matte black both sides",
+      "stackup": "JLC04161H-7628",
+      "structural_top_surface": true,
+      "surface_finish": "ENIG",
+      "thickness_mm": 1.6,
+      "width_mm": 96.0
+    }
+  },
+  "format": "open-micro-electronics-release-v3",
+  "interconnect": {
+    "connectors": {
+      "JBOT": {
+        "board": "sister",
+        "footprint": "OpenMicro:DF40HC-4.0-24DP-0.4V_24",
+        "mpn": "DF40HC(4.0)-24DP-0.4V(51)",
+        "pins": [
+          {
+            "intentional_nc": false,
+            "net": "GND",
+            "number": 1,
+            "voltage_domain": "ground"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX11",
+            "number": 2,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "5V_LED",
+            "number": 3,
+            "voltage_domain": "5V"
+          },
+          {
+            "intentional_nc": false,
+            "net": "5V_LED",
+            "number": 4,
+            "voltage_domain": "5V"
+          },
+          {
+            "intentional_nc": true,
+            "net": null,
+            "number": 5,
+            "voltage_domain": "none"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX1",
+            "number": 6,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX2",
+            "number": 7,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX3",
+            "number": 8,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX4",
+            "number": 9,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX5",
+            "number": 10,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX6",
+            "number": 11,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX7",
+            "number": 12,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX8",
+            "number": 13,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX9",
+            "number": 14,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX10",
+            "number": 15,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "GND",
+            "number": 16,
+            "voltage_domain": "ground"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX12",
+            "number": 17,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "RGB_DATA",
+            "number": 18,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "TOUCH_OUT",
+            "number": 19,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_A",
+            "number": 20,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_B",
+            "number": 21,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_PRESS",
+            "number": 22,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "RGB_RETURN",
+            "number": 23,
+            "voltage_domain": "5V-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "VDD",
+            "number": 24,
+            "voltage_domain": "3V3"
+          }
+        ],
+        "placement": {
+          "layer": "F.Cu",
+          "rotation_deg": 0,
+          "x_mm": 76.575,
+          "y_mm": 19.425
+        }
+      },
+      "JTOP": {
+        "board": "top",
+        "footprint": "OpenMicro:DF40C-24DS-0.4V_24",
+        "mpn": "DF40C-24DS-0.4V(51)",
+        "pins": [
+          {
+            "intentional_nc": false,
+            "net": "GND",
+            "number": 1,
+            "voltage_domain": "ground"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX11",
+            "number": 2,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "5V_LED",
+            "number": 3,
+            "voltage_domain": "5V"
+          },
+          {
+            "intentional_nc": false,
+            "net": "5V_LED",
+            "number": 4,
+            "voltage_domain": "5V"
+          },
+          {
+            "intentional_nc": true,
+            "net": null,
+            "number": 5,
+            "voltage_domain": "none"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX1",
+            "number": 6,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX2",
+            "number": 7,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX3",
+            "number": 8,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX4",
+            "number": 9,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX5",
+            "number": 10,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX6",
+            "number": 11,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX7",
+            "number": 12,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX8",
+            "number": 13,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX9",
+            "number": 14,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX10",
+            "number": 15,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "GND",
+            "number": 16,
+            "voltage_domain": "ground"
+          },
+          {
+            "intentional_nc": false,
+            "net": "MX12",
+            "number": 17,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "RGB_DATA",
+            "number": 18,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "TOUCH_OUT",
+            "number": 19,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_A",
+            "number": 20,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_B",
+            "number": 21,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "ENC_PRESS",
+            "number": 22,
+            "voltage_domain": "3V3-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "RGB_RETURN",
+            "number": 23,
+            "voltage_domain": "5V-logic"
+          },
+          {
+            "intentional_nc": false,
+            "net": "VDD",
+            "number": 24,
+            "voltage_domain": "3V3"
+          }
+        ],
+        "placement": {
+          "layer": "B.Cu",
+          "rotation_deg": 0,
+          "x_mm": 76.575,
+          "y_mm": 19.425
+        }
+      }
+    },
+    "contact_current_rating_ma": 300,
+    "duplicated_5v_led_capacity_ma": 600,
+    "family": "Hirose DF40 0.4 mm pitch, 24-position, polarized positive-retention board-to-board",
+    "logic_margin_ma": 50,
+    "mated_height_mm": 4.0,
+    "usb_led_budget_ma": 250
+  },
+  "kicad": "10.x",
+  "leds": {
+    "chain_order": [
+      "D1",
+      "D2",
+      "D6",
+      "D5",
+      "D4",
+      "D3",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D12",
+      "D11",
+      "D13",
+      "D14",
+      "D15",
+      "D16",
+      "D17",
+      "D18",
+      "D19",
+      "D20",
+      "D21"
+    ],
+    "host_reporting": {
+      "logical_leds": 13,
+      "physical_emitters_hidden": true
+    },
+    "logical_led_count": 13,
+    "physical_led_count": 21,
+    "side_emitters": [
+      {
+        "aim": [
+          0,
+          -1
+        ],
+        "board": "sister",
+        "center_mm": [
+          32.0,
+          4.8
+        ],
+        "chain_position": 14,
+        "logical_source": 0,
+        "reference": "D14",
+        "side": "front"
+      },
+      {
+        "aim": [
+          0,
+          -1
+        ],
+        "board": "sister",
+        "center_mm": [
+          64.0,
+          4.8
+        ],
+        "chain_position": 15,
+        "logical_source": 1,
+        "reference": "D15",
+        "side": "front"
+      },
+      {
+        "aim": [
+          1,
+          0
+        ],
+        "board": "sister",
+        "center_mm": [
+          91.2,
+          32.0
+        ],
+        "chain_position": 16,
+        "logical_source": 5,
+        "reference": "D16",
+        "side": "right"
+      },
+      {
+        "aim": [
+          1,
+          0
+        ],
+        "board": "sister",
+        "center_mm": [
+          91.2,
+          64.0
+        ],
+        "chain_position": 17,
+        "logical_source": 9,
+        "reference": "D17",
+        "side": "right"
+      },
+      {
+        "aim": [
+          0,
+          1
+        ],
+        "board": "sister",
+        "center_mm": [
+          76.8,
+          91.2
+        ],
+        "chain_position": 18,
+        "logical_source": 11,
+        "reference": "D18",
+        "side": "rear"
+      },
+      {
+        "aim": [
+          0,
+          1
+        ],
+        "board": "sister",
+        "center_mm": [
+          32.0,
+          91.2
+        ],
+        "chain_position": 19,
+        "logical_source": 10,
+        "reference": "D19",
+        "side": "rear"
+      },
+      {
+        "aim": [
+          -1,
+          0
+        ],
+        "board": "sister",
+        "center_mm": [
+          4.8,
+          70.0
+        ],
+        "chain_position": 20,
+        "logical_source": 12,
+        "reference": "D20",
+        "side": "left"
+      },
+      {
+        "aim": [
+          -1,
+          0
+        ],
+        "board": "sister",
+        "center_mm": [
+          4.8,
+          32.0
+        ],
+        "chain_position": 21,
+        "logical_source": 2,
+        "reference": "D21",
+        "side": "left"
+      }
+    ],
+    "total_current_policy_ma": 250
+  },
+  "schematic_files": {
+    "sister": "hardware/kicad/open-micro-sister.kicad_sch",
+    "top": "hardware/kicad/open-micro-top.kicad_sch"
+  },
+  "source": "hardware/electronics.json",
+  "test_points": {
+    "sister": [
+      {
+        "label": "VBUS",
+        "net": "VBUS",
+        "reference": "TP_BOT1"
+      },
+      {
+        "label": "CHG_SYS",
+        "net": "CHG_SYS",
+        "reference": "TP_BOT2"
+      },
+      {
+        "label": "SYS_SW",
+        "net": "SYS_SW",
+        "reference": "TP_BOT3"
+      },
+      {
+        "label": "VDD",
+        "net": "VDD",
+        "reference": "TP_BOT4"
+      },
+      {
+        "label": "5V_LED",
+        "net": "5V_LED",
+        "reference": "TP_BOT5"
+      },
+      {
+        "label": "BAT",
+        "net": "BAT",
+        "reference": "TP_BOT6"
+      },
+      {
+        "label": "GND",
+        "net": "GND",
+        "reference": "TP_BOT7"
+      },
+      {
+        "label": "RESET",
+        "net": "RESET",
+        "reference": "TP_BOT8"
+      },
+      {
+        "label": "SWDIO",
+        "net": "SWDIO",
+        "reference": "TP_BOT9"
+      },
+      {
+        "label": "SWCLK",
+        "net": "SWCLK",
+        "reference": "TP_BOT10"
+      },
+      {
+        "label": "RGB_DATA",
+        "net": "RGB_DATA",
+        "reference": "TP_BOT11"
+      },
+      {
+        "label": "RGB_RETURN",
+        "net": "RGB_RETURN",
+        "reference": "TP_BOT12"
+      },
+      {
+        "label": "MX_GROUP",
+        "net": "MX1",
+        "reference": "TP_BOT13"
+      },
+      {
+        "label": "ENCODER_GROUP",
+        "net": "ENC_A",
+        "reference": "TP_BOT14"
+      },
+      {
+        "label": "TOUCH_OUT",
+        "net": "TOUCH_OUT",
+        "reference": "TP_BOT15"
+      }
+    ],
+    "top": [
+      {
+        "label": "5V_LED",
+        "net": "5V_LED",
+        "reference": "TP_TOP1"
+      },
+      {
+        "label": "GND",
+        "net": "GND",
+        "reference": "TP_TOP2"
+      },
+      {
+        "label": "RGB_DATA",
+        "net": "RGB_DATA",
+        "reference": "TP_TOP3"
+      },
+      {
+        "label": "RGB_RETURN",
+        "net": "RGB_RETURN",
+        "reference": "TP_TOP4"
+      },
+      {
+        "label": "MX_GROUP",
+        "net": "MX1",
+        "reference": "TP_TOP5"
+      },
+      {
+        "label": "ENCODER_GROUP",
+        "net": "ENC_A",
+        "reference": "TP_TOP6"
+      },
+      {
+        "label": "TOUCH_OUT",
+        "net": "TOUCH_OUT",
+        "reference": "TP_TOP7"
+      }
+    ]
+  }
+}

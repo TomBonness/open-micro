@@ -33,6 +33,9 @@ pub enum ConnectionEvent {
 
 #[cfg(unix)]
 pub fn default_endpoint() -> PathBuf {
+    if let Some(endpoint) = env::var_os("OPEN_MICRO_SOCKET") {
+        return PathBuf::from(endpoint);
+    }
     #[cfg(target_os = "linux")]
     if let Some(runtime) = env::var_os("XDG_RUNTIME_DIR") {
         return PathBuf::from(runtime).join("open-micro.sock");
@@ -46,6 +49,9 @@ pub fn default_endpoint() -> PathBuf {
 
 #[cfg(windows)]
 pub fn default_endpoint() -> PathBuf {
+    if let Some(endpoint) = env::var_os("OPEN_MICRO_SOCKET") {
+        return PathBuf::from(endpoint);
+    }
     PathBuf::from(r"\\.\pipe\open-micro")
 }
 

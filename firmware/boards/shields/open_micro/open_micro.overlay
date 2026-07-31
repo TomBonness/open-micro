@@ -80,11 +80,6 @@
     open_micro_controls: control_inputs {
         compatible = "open-micro,controls";
         encoder-press-gpios = <&gpio0 31 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-        joystick-gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
-                            <&gpio0 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
-                            <&gpio0 24 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
-                            <&gpio0 26 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
-                            <&gpio0 28 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
         hold-to-clear-ms = <5000>;
         debounce-ms = <5>;
     };

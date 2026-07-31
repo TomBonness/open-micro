@@ -1,49 +1,47 @@
-<!-- SPDX-FileCopyrightText: 2026 Open Micro Contributors -->
-<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# Open Micro qualification gate
 
-# Revision 0.1 first-article qualification status
+**Current status: UNQUALIFIED FIRST ARTICLE.** Repository checks and generated CAD are design evidence, not evidence that fabricated hardware works. Do not mark a row PASS without dated measurements, photographs or traces, instrument identity, tested revision/serial number, operator, and acceptance criteria.
 
-## Status: NOT PHYSICALLY QUALIFIED
+## Evidence matrix
 
-This repository/release is a design package, not evidence that manufactured Open Micro hardware is safe, functional, compliant, or ready for sale. No PCB, PCBA, battery assembly, printed enclosure, CNC enclosure, assembled control, or radiated-RF sample was available in this implementation environment. Therefore every physical acceptance item below is **UNPERFORMED** as of 2026-07-15.
+| Requirement | Status | Required evidence |
+|---|---|---|
+| Top PCB fabrication: 96 × 96 × 1.6 mm, R11, matte-black cosmetic surface, ENIG | UNPERFORMED | Incoming dimensions, finish photographs, coupon/stackup records, top DRC/ERC/netlist reports |
+| Sister PCB fabrication: 91 × 91 × 1.6 mm courtyard-derived outline; one-step HDI with filled/capped 0.25/0.10 mm F.Cu–In1.Cu microvia at `JBOT` pin 16 | UNPERFORMED | Incoming dimensions, wall/fastener clearances, stackup and microsection/coupon records, laser drill file, via-fill/cap evidence, sister DRC/ERC/netlist reports |
+| DF40 24-position interconnect polarity, retention, continuity, current, and 4.0 mm mated height | UNPERFORMED | Exact MPN records, placement photographs, pin-by-pin continuity, insertion/retention measurements |
+| USB-C signal integrity, ESD, shield, and no-backfeed power path | UNPERFORMED | Oscilloscope/eye or equivalent evidence, continuity, fault tests, reverse-current measurements |
+| Charger, protected 503040 battery, rail sequencing, limits, and thermal behavior | UNPERFORMED | Charge/discharge traces, polarity record, current limits, temperature data |
+| Twelve five-pin PCB-mount switches and PCB-mount 2U stabilizer | UNPERFORMED | Functional matrix, insertion/withdrawal force, FR-4 deflection, cycle and return data |
+| Encoder detents/press, consumer volume/mute fallback, and power-up bond clear | UNPERFORMED | Event traces, HID consumer reports, five-second boot-hold recovery evidence |
+| Capacitive touch with 5.0 mm radial metal clearance | UNPERFORMED | Trigger margin, false-trigger tests, metal/battery/USB perturbation data |
+| Protocol 1.1 and exact control IDs 0–15 | UNPERFORMED | USB/BLE captures, INFO version/count 16, incompatible-major rejection, IPC/simulator/OMP boundary logs |
+| Thirteen logical RGB channels and all effects | UNPERFORMED | Per-channel color/effect video, chain-order record, host lease/local priority traces |
+| Eight hidden wall emitters and thirteen-to-twenty-one physical mapping | UNPERFORMED | Per-emitter inspection, logical-source map verification, current measurements |
+| Neutral-frosted continuous wall and light-carrying appearance | UNPERFORMED | Controlled-exposure photographs, color/hot-spot assessment, lens clearance measurements |
+| 6061-T6 bottom, registration, battery rails, touch exclusion, and dark-clear anodize | UNPERFORMED | Dimensional report, finish cert/photos, logo depth, pocket/lip fit, abrasion inspection |
+| Two-board z-stack and all mechanical clearances | UNPERFORMED | CMM or gauge report, collision report, battery 0.8 mm, component 1.0 mm, emitter 0.85 mm, knob 0.8 mm |
+| Four M2 load paths with ≥4.0 mm engagement and noncoincident heads | UNPERFORMED | Thread depth/engagement measurements, torque test, FR-4 flatness, keepout inspection |
+| Vendor uniform-profile 11 × 1U plus 1 × 2U dark PBT keycaps | UNPERFORMED | Supplier/MPN, profile and envelope measurements, stem/stabilizer fit, return test |
+| BLE encryption, five profiles, reconnect, and RF through frosted rear wall | UNPERFORMED | Pair/reconnect matrix, security trace, RSSI ≥ −65 dBm at 1 m, orientation/range data |
+| Firmware sleep, telemetry, bootloader, and volatile lease behavior | UNPERFORMED | Power trace, telemetry comparison, USB-only boot test, reboot/disconnect lease logs |
+| Host daemon, CLI, simulator, and OMP lifecycle/encoder integration | UNPERFORMED | End-to-end logs for selection, thinking-level clamp, state colors, malformed-input rejection |
+| Thermal, endurance, transport, and ESD robustness | UNPERFORMED | Worst-case temperature, switch/encoder/wall/connector cycles, drop/transport, ESD results |
 
-Do not convert a generated-artifact check, software test, DRC/ERC run, mesh collision check, render, supplier datasheet value, or simulation into a physical pass. The authoritative execution procedure is `inspection.md`; results must identify the actual serial-numbered samples and calibrated instruments.
+## Mandatory numerical acceptance criteria
 
-| Qualification area | Status | Required first-article evidence |
-| --- | --- | --- |
-| Incoming PCB/PCBA dimensions, stackup, impedance, finish, and solder quality | UNPERFORMED | Measurements, supplier coupon/report, optical inspection photos, lot records |
-| USB-C D+/D− signal integrity and enumeration | UNPERFORMED | USB 2.0 eye/signal checks as appropriate, cable matrix, host enumeration logs |
-| VBUS protection, fuse, ESD, and no-backfeed behavior | UNPERFORMED | Instrumented fault/power-direction measurements |
-| E73 VDDH startup and 3.3 V regulator stability | UNPERFORMED | Rail scope captures, current-limited startup data, load steps |
-| BQ24074 100/500 mA input modes and 250 mA charge limit | UNPERFORMED | Inline current/voltage/temperature logs across battery states |
-| Power-path switchover, slide-off charge, and true battery-off | UNPERFORMED | USB removal/insertion captures and leakage measurements |
-| TPS61023 5 V rail stability and LED current budgets | UNPERFORMED | Rail ripple/load transients and 180/250/120 mA cap measurements |
-| Battery polarity, protection, clearance, abrasion, and thermal behavior | UNPERFORMED | Pack records, dimensional inspection, charge/discharge thermal data |
-| Twelve sockets, stabilizer, encoder, joystick, touch, and reset | UNPERFORMED | Per-control functional and cycle test results |
-| Thirteen RGB channels/effects and lease/local priority | UNPERFORMED | Optical/current measurements and end-to-end event logs |
-| BLE profiles, encrypted GATT, reconnect, and bond clear | UNPERFORMED | Multi-host pairing matrix and protocol traces |
-| RF performance through printable and CNC variants | UNPERFORMED | At minimum RSSI ≥ −65 dBm at 1 m line of sight; range/orientation data |
-| Deep sleep, wake sources, battery runtime, and quiescent current | UNPERFORMED | Current traces and timed sleep/wake measurements |
-| Printed enclosure fit, inserts, plate, caps, and fasteners | UNPERFORMED | Dimensional report, photos, torque/engagement records |
-| CNC enclosure fit, anodize/finish, isolation, and polymer windows | UNPERFORMED | Supplier inspection report and assembled measurements |
-| SWD, UF2, double-tap, CLI bootloader, and hard recovery | UNPERFORMED | Blank-module flash and destructive recovery logs |
-| Real USB/BLE OMP lifecycle and physical prompt controls | UNPERFORMED | Captured daemon/device/OMP traces and operator observations |
-| EMC, radio, safety, battery transport, environmental, and commercial compliance | OUT OF SCOPE / UNPERFORMED | Applicable accredited-lab and regulatory evidence |
+- Pre-keycap enclosure stack: nominal 17.0 mm, absolute maximum 20.0 mm.
+- Battery to sister PCB: at least 0.8 mm; battery to aluminum bottom: at least 0.5 mm with nonconductive pad.
+- Highest sister component to top PCB: at least 1.0 mm except the intentionally mated DF40 pair.
+- Side-emitter lens to frosted wall: at least 0.85 mm.
+- Encoder knob to any keycap: at least 0.8 mm.
+- Touch electrode to aluminum, fastener, foil, or other metal in plan view: at least 5.0 mm radial clearance.
+- M2 thread engagement: at least 4.0 mm without bottoming; nominal model is 4.4 mm.
+- RF: RSSI at least −65 dBm at 1 m line of sight in the required orientations.
+- RGB rail: at most 180 mA while USB charging, 250 mA on charged USB, and 120 mA on battery.
+- Protocol: version 1.1, INFO control count 16, logical LED count 13, no accepted control above 15.
+- Physical controls/caps: twelve MX switches, eleven 1U caps, one 2U cap, one push encoder, one touch electrode.
+- Physical emitters: twenty-one total; only thirteen logical channels are host-addressable.
 
-## Completed non-physical evidence
+## Promotion rule
 
-These checks reduce source-release risk only; they do not alter the status above:
-
-- deterministic protocol constants and IPC validators generated from canonical JSON;
-- host simulator/daemon/CLI/integration lifecycle exercised without hardware;
-- firmware source and Twister policy tests built against pinned revisions;
-- KiCad schematic/PCB generated with a zero-violation DRC and static fabrication constraints;
-- deterministic Gerber/drill/BOM/CPL export and manifest comparison;
-- deterministic CAD exports, mesh/watertight/collision checks, 3MF provenance checks, and renders;
-- versioned package manifest with per-file SHA-256 hashes.
-
-The exact commands and results for a packaged release belong in its `verification.json`; use that file rather than inferring completion from this document.
-
-## Release gate
-
-Revision 0.1 remains a **first-article fabrication candidate** until all applicable rows above have measured evidence and every mandatory check in `inspection.md` passes. Any PCB pinout, footprint, polarity, antenna, thermal, battery, USB, charger, or mechanical correction requires a new hardware revision, regenerated release, and repeated qualification. Production distribution additionally requires a non-provisional USB PID and a jurisdiction-specific compliance plan.
+Promotion requires every applicable matrix row to be PASS and linked to immutable evidence for the exact electrical and mechanical revision. `python` checks, Rust/TypeScript tests, STEP collision checks, renders, and zero-error KiCad reports are necessary but not sufficient. Any source, component, supplier, process, stack, firmware, or connector change after testing invalidates the affected evidence and requires a new qualification run.

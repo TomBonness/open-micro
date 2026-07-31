@@ -462,5 +462,8 @@ mod tests {
         assert!(validate_ble_identity(&identity).is_ok());
         identity[15] = 32;
         assert!(validate_ble_identity(&identity).is_err());
+        identity[15] = PACKET_SIZE as u8;
+        identity[0] = 2;
+        assert!(validate_ble_identity(&identity).is_err());
     }
 }

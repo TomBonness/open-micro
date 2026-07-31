@@ -1,0 +1,14 @@
+Designator,Part,MPN,Qty,Procurement route
+ENC1,PEC11R-4215F-S0024,PEC11R-4215F-S0024,1,LCSC C143790 when stocked; otherwise source the exact Bourns MPN; hand-solder
+SW1,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW2,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW3,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW4,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW5,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW6,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW7,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW8,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW9,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW10,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW11,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
+SW12,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only

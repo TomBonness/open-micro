@@ -154,6 +154,14 @@ test("IPC parsing enforces schema and message direction", () => {
     value: 32768,
     selected_client_id: null,
   })), /invalid control_event/);
+  assert.throws(() => parseDaemonMessage(JSON.stringify({
+    v: 1,
+    type: "control_event",
+    control: 16,
+    event: "press",
+    value: 1,
+    selected_client_id: null,
+  })), /invalid control_event/);
 
   const encoded = encodeClientMessage({
     v: 1,

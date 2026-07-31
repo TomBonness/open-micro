@@ -1,6 +1,4 @@
 Designator,Part,MPN,Qty,Procurement route
-J2,S2B-PH-K-S(LF)(SN),S2B-PH-K-S(LF)(SN),1,LCSC C173752 loose part; hand-solder after SMT assembly
-J3,TC2030-NL footprint,TC2030-IDC-NL programming cable,1,Tag-Connect direct cable; no board connector
 ENC1,PEC11R-4215F-S0024,PEC11R-4215F-S0024,1,LCSC C143790 when stocked; otherwise source the exact Bourns MPN; hand-solder
 SW1,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only
 SW2,CPG151101S11 Kailh MX hot-swap socket,CPG151101S11-16,1,LCSC C5156480 when stocked; buy 20 and hand-solder 12; exact Kailh MPN only

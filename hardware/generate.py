@@ -8,6 +8,7 @@ import csv
 import io
 import json
 import math
+import re
 import sys
 import uuid
 from dataclasses import dataclass
@@ -30,13 +31,13 @@ def uid(name: str) -> str:
 NET_NAMES = [
     "GND", "VBUS", "VBUS_FUSED", "CHG_SYS", "BAT", "SYS_SW", "VDD", "5V_RAW", "5V_LED",
     "USB_D+", "USB_D-", "CC1", "CC2", "SWDIO", "SWCLK", "RESET", "XL1", "XL2", "DCCH", "BOOST_SW", "BOOST_FB",
-    "RGB_LV", "RGB_5V_PRE", "RGB_5V", "LED_EN", "BAT_SENSE", "CHG_MODE0", "CHG_MODE1", "CHG_STATUS",
-    "CHG_PGOOD", "CHG_ILIM", "CHG_ISET", "CHG_TS", "PWR_BASE", "USB_AUTO", "TOUCH_SNS", "TOUCH_SNSK", "TOUCH_ELECTRODE", "TOUCH",
-    "ENC_A", "ENC_B", "ENC_PRESS", "JOY_UP", "JOY_RIGHT", "JOY_DOWN", "JOY_LEFT", "JOY_CENTER",
-] + [f"MX{i}" for i in range(1, 13)] + [f"RGB_CHAIN{i}" for i in range(1, 14)] + ["USB_CONN_D+", "USB_CONN_D-"]
+    "RGB_LV", "RGB_5V_PRE", "RGB_DATA", "RGB_RETURN", "LED_EN", "BAT_SENSE", "CHG_MODE0", "CHG_MODE1", "CHG_STATUS",
+    "CHG_PGOOD", "CHG_ILIM", "CHG_ISET", "CHG_TS", "PWR_BASE", "USB_AUTO", "TOUCH_SNS", "TOUCH_SNSK", "TOUCH_OUT", "TOUCH",
+    "ENC_A", "ENC_B", "ENC_PRESS",
+] + [f"MX{i}" for i in range(1, 13)] + [f"RGB_CHAIN{i}" for i in range(1, 13)] + [f"RGB_SIDE{i}" for i in range(1, 9)] + ["USB_CONN_D+", "USB_CONN_D-"]
 NET = {name: index + 1 for index, name in enumerate(NET_NAMES)}
-CONTROL_NETS = [f"MX{i}" for i in range(1, 13)] + ["JOY_UP", "JOY_RIGHT", "JOY_DOWN", "JOY_LEFT", "JOY_CENTER", "ENC_A", "ENC_B", "ENC_PRESS"]
-LED_CHAIN_ORDER = [1, 2, 6, 5, 4, 3, 7, 8, 9, 10, 12, 11, 13]
+CONTROL_NETS = [f"MX{i}" for i in range(1, 13)] + ["ENC_A", "ENC_B", "ENC_PRESS"]
+LED_CHAIN_ORDER = [int(ref[1:]) for ref in DATA["leds"]["chain_order"][:13]]
 
 
 @dataclass(frozen=True)
@@ -55,8 +56,12 @@ class Pad:
 PADS: list[Pad] = []
 ROUTE_SEGMENTS: list[tuple[str, str, float, float, float, float, float]] = []
 ROUTE_VIAS: list[tuple[str, float, float, float, float]] = []
+ROUTE_MICROVIAS: list[tuple[str, float, float, float, float, str, str]] = []
 ROTATIONS: dict[str, float] = {}
 POSITIONS: dict[str, tuple[float, float, str]] = {}
+BOARD_PADS: dict[str, list[Pad]] = {}
+BOARD_POSITIONS: dict[str, dict[str, tuple[float, float, str]]] = {}
+BOARD_ROTATIONS: dict[str, dict[str, float]] = {}
 
 
 def q(value: float) -> str:
@@ -131,10 +136,8 @@ def smd_pad(
     rr = " (roundrect_rratio 0.2)" if shape == "roundrect" else ""
     absolute_rotation = (rotation + footprint_rotation) % 360
     at = f"{q(px)} {q(py)}" + (f" {q(absolute_rotation)}" if absolute_rotation else "")
-    local_clearance = " (clearance 0.1)" if ref == "U1" or (ref == "J1" and number in {"A6", "A7", "B6", "B7"}) else ""
-    solid_zone = " (zone_connect 2)" if net == "GND" and (
-        ref in {"D11", "D12", "D14", "J1"} or (ref in {"SW6", "SW11"} and number == "2")
-    ) else ""
+    local_clearance = " (clearance 0.1)" if ref in {"U1", "U2", "U3"} or (ref == "J1" and number in {"A6", "A7", "B6", "B7"}) else ""
+    solid_zone = " (zone_connect 2)" if net == "GND" else ""
     layers = f'"{side}.Cu"' + (f' "{side}.Paste"' if paste else "") + f' "{side}.Mask"'
     return f'    (pad "{number}" smd {shape} (at {at}) (size {q(width)} {q(height)}) (layers {layers}){rr}{local_clearance}{solid_zone}{net_clause(net)})'
 
@@ -145,7 +148,7 @@ def th_pad(ref: str, number: str, net: str | None, x: float, y: float, px: float
         rx = px * math.cos(angle) - py * math.sin(angle)
         ry = px * math.sin(angle) + py * math.cos(angle)
         PADS.append(Pad(ref, number, net, x + rx, y + ry, diameter, diameter, "*.Cu", "thru_hole"))
-    solid_zone = " (zone_connect 2)" if net == "GND" and ref == "J3" and number == "6" else ""
+    solid_zone = " (zone_connect 2)" if net == "GND" else ""
     return f'    (pad "{number}" thru_hole {shape} (at {q(px)} {q(py)}) (size {q(diameter)} {q(diameter)}) (drill {q(drill)}) (layers "*.Cu" "*.Mask"){solid_zone}{net_clause(net)})'
 
 
@@ -168,7 +171,7 @@ def finish(lines: list[str]) -> str:
 
 
 def fp_mounting_hole(ref: str, x: float, y: float) -> str:
-    diameter = MECHANICAL_LAYOUT["pcb"]["mounting_hole_diameter"]
+    diameter = MECHANICAL_LAYOUT["boards"]["top"]["mounting_hole_diameter"]
     return "\n".join([
         f'  (footprint "MountingHole:MountingHole_{q(diameter)}mm_M2" (layer "F.Cu") (at {q(x)} {q(y)})',
         f'    (property "Reference" "{ref}" (at 0 -3 0) (layer "F.Fab") (effects (font (size 0.8 0.8))))',
@@ -212,11 +215,11 @@ def fp_module(x: float, y: float, rotation: int = 180) -> str:
         '    (fp_text user "ANTENNA / ALL-LAYER KEEPOUT" (at 0 -7.4 0) (layer "B.Fab") (effects (font (size 0.65 0.65)) (justify mirror)))',
     ]
     mapping: dict[int, str | None] = {
-        2:"CHG_STATUS", 3:"MX1", 4:"JOY_CENTER", 5:"GND", 7:"BAT_SENSE", 8:"ENC_A", 9:"ENC_PRESS", 10:"ENC_B",
-        11:"XL1", 12:"JOY_LEFT", 13:"XL2", 14:"MX4", 15:"MX3", 16:"MX6", 17:"CHG_MODE1",
+        2:"CHG_STATUS", 3:"MX1", 5:"GND", 7:"BAT_SENSE", 8:"ENC_A", 9:"ENC_PRESS", 10:"ENC_B",
+        11:"XL1", 13:"XL2", 14:"MX4", 15:"MX3", 16:"MX6", 17:"CHG_MODE1",
         18:"MX2", 19:"VDD", 20:"MX9", 21:"GND", 22:"MX5", 23:"SYS_SW", 24:"GND", 25:"DCCH",
-        26:"RESET", 27:"VBUS", 28:"MX11", 29:"USB_D-", 30:"MX12", 31:"USB_D+", 32:"JOY_UP",
-        33:"MX10", 34:"JOY_RIGHT", 35:"JOY_DOWN", 36:"TOUCH", 37:"SWDIO", 38:"RGB_LV", 39:"SWCLK",
+        26:"RESET", 27:"VBUS", 28:"MX11", 29:"USB_D-", 30:"MX12", 31:"USB_D+",
+        33:"MX10", 36:"TOUCH", 37:"SWDIO", 38:"RGB_LV", 39:"SWCLK",
         40:"LED_EN", 41:"MX7", 42:"CHG_MODE0", 43:"MX8",
     }
 
@@ -287,12 +290,12 @@ def fp_hotswap(index: int, x: float, y: float, rotation: int = 0) -> str:
 def fp_led(index: int, x: float, y: float) -> str:
     ref = f"D{index}"
     chain_position = LED_CHAIN_ORDER.index(index) + 1
-    din = "RGB_5V" if chain_position == 1 else f"RGB_CHAIN{chain_position - 1}"
-    dout = f"RGB_CHAIN{chain_position}"
+    din = "RGB_DATA" if chain_position == 1 else f"RGB_CHAIN{chain_position - 1}"
+    dout = "RGB_RETURN" if chain_position == 13 else f"RGB_CHAIN{chain_position}"
     out = fp_header(ref, "SK6812MINI-E", x, y, "B.Cu", "OpenMicro:SK6812MINI-E_ReverseMount", "C5149201", "SMT")
     out[6] = '    (fp_rect (start -1.8 -1.6) (end 1.8 1.6) (stroke (width 0.15) (type default)) (fill none) (layer "B.Fab"))'
     out += [
-        '    (fp_rect (start -1.7 -1.5) (end 1.7 1.5) (stroke (width 0.12) (type default)) (fill none) (layer "Edge.Cuts"))',
+        '    (fp_rect (start -1.6 -1.4) (end 1.6 1.4) (stroke (width 0.12) (type default)) (fill none) (layer "Edge.Cuts"))',
         smd_pad(ref, "1", "5V_LED", x, y, -2.725, 0.75, 1.35, 0.82, "B.Cu"),
         smd_pad(ref, "2", dout, x, y, -2.725, -0.75, 1.35, 0.82, "B.Cu"),
         smd_pad(ref, "3", "GND", x, y, 2.725, -0.75, 1.35, 0.82, "B.Cu"),
@@ -330,16 +333,75 @@ def fp_encoder(x: float, y: float) -> str:
     return finish(out)
 
 
-def fp_joystick(x: float, y: float) -> str:
-    ref = "JS1"
-    out = fp_header(ref, "SKRHABE010", x, y, "F.Cu", "OpenMicro:SKRHABE010", "C139794", "SMT", "smd")
-    out[6] = '    (fp_rect (start -3.75 -3.8) (end 3.75 3.8) (stroke (width 0.15) (type default)) (fill none) (layer "F.Fab"))'
-    nets = {1:"JOY_UP",2:"JOY_CENTER",3:"JOY_LEFT",4:"JOY_RIGHT",5:"GND",6:"JOY_DOWN"}
-    for number, py in [(1,-1.43),(2,0),(3,1.43)]:
-        out.append(smd_pad(ref,str(number),nets[number],x,y,-3.6,py,1.4,1.0,"F.Cu"))
-    for number, py in [(4,-1.43),(5,0),(6,1.43)]:
-        out.append(smd_pad(ref,str(number),nets[number],x,y,3.6,py,1.4,1.0,"F.Cu"))
-    out += [smd_pad(ref,"7",None,x,y,0,-4.3,2.0,1.8,"F.Cu"), smd_pad(ref,"8",None,x,y,0,4.3,2.0,1.8,"F.Cu"), npth(0,-1.9,1.8), npth(0,1.9,2.4)]
+def fp_interconnect(reference: str) -> str:
+    connector = DATA["interconnect"]["connectors"][reference]
+    placement = connector["placement"]
+    x, y = placement["x_mm"], placement["y_mm"]
+    layer = placement["layer"]
+    rotation = placement["rotation_deg"]
+    out = fp_header(
+        reference,
+        connector["mpn"],
+        x,
+        y,
+        layer,
+        connector["footprint"],
+        "GLOBAL",
+        "SMT",
+        rotation=rotation,
+    )
+    fab_layer = "B.Fab" if layer.startswith("B.") else "F.Fab"
+    out[6] = f'    (fp_rect (start -3 -1.8) (end 3 1.8) (stroke (width 0.12) (type default)) (fill none) (layer "{fab_layer}"))'
+    for pin in connector["pins"]:
+        number = pin["number"]
+        if number <= 12:
+            px, py = -2.2 + (number - 1) * 0.4, -1.15
+        else:
+            px, py = 2.2 - (number - 13) * 0.4, 1.15
+        out.append(
+            smd_pad(
+                reference,
+                str(number),
+                pin["net"],
+                x,
+                y,
+                px,
+                py,
+                0.25,
+                0.8,
+                layer,
+                footprint_rotation=rotation,
+            )
+        )
+    return finish(out)
+
+
+def fp_side_led(item: dict[str, object]) -> str:
+    reference = str(item["reference"])
+    x, y = item["center_mm"]
+    side = str(item["side"])
+    rotation = {"front": 0, "right": 90, "rear": 180, "left": 270}[side]
+    index = int(reference[1:])
+    din = "RGB_RETURN" if index == 14 else f"RGB_SIDE{index - 14}"
+    dout = f"RGB_SIDE{index - 13}"
+    out = fp_header(
+        reference,
+        "SK6812MINI-E side-facing",
+        x,
+        y,
+        "F.Cu",
+        "OpenMicro:SK6812MINI-E_SideEmitter",
+        "C5149201",
+        "SMT",
+        rotation=rotation,
+    )
+    out[6] = '    (fp_rect (start -1.8 -1.6) (end 1.8 1.6) (stroke (width 0.15) (type default)) (fill none) (layer "F.Fab"))'
+    out += [
+        smd_pad(reference, "1", "5V_LED", x, y, -1.1, 0.75, 1.0, 0.8, "F.Cu", footprint_rotation=rotation),
+        smd_pad(reference, "2", dout, x, y, -1.1, -0.75, 1.0, 0.8, "F.Cu", footprint_rotation=rotation),
+        smd_pad(reference, "3", "GND", x, y, 1.1, -0.75, 1.0, 0.8, "F.Cu", footprint_rotation=rotation),
+        smd_pad(reference, "4", din, x, y, 1.1, 0.75, 1.0, 0.8, "F.Cu", footprint_rotation=rotation),
+    ]
     return finish(out)
 
 
@@ -360,7 +422,7 @@ def fp_tagconnect(x: float, y: float) -> str:
         px = -0.635 if index % 2 == 0 else 0.635
         py = (index // 2 - 1) * 1.27
         PADS.append(Pad(ref,str(index+1),net,x+px,y+py,0.75,0.75,"*.Cu","thru_hole"))
-        solid_zone = " (zone_connect 2)" if index == 5 else ""
+        solid_zone = " (zone_connect 2)" if net == "GND" else ""
         out.append(f'    (pad "{index+1}" thru_hole circle (at {q(px)} {q(py)}) (size 0.75 0.75) (drill 0.4) (layers "*.Cu" "*.Mask"){solid_zone}{net_clause(net)})')
     out += [npth(-2.54,0,0.8), npth(2.54,0,0.8)]
     return finish(out)
@@ -375,13 +437,14 @@ def add_testpoint(ref: str, net: str, x: float, y: float, layer: str = "B.Cu", l
 
 
 
-def pcb() -> str:
-    PADS.clear(); ROUTE_SEGMENTS.clear(); ROUTE_VIAS.clear(); ROTATIONS.clear(); POSITIONS.clear()
-    b = DATA["board"]
+def pcb(board_id: str) -> str:
+    PADS.clear(); ROUTE_SEGMENTS.clear(); ROUTE_VIAS.clear(); ROUTE_MICROVIAS.clear(); ROTATIONS.clear(); POSITIONS.clear()
+    if board_id not in DATA["boards"]:
+        raise RuntimeError(f"unknown board id: {board_id}")
+    b = DATA["boards"][board_id]
     rf = b["antenna_keepout"]
-    enclosure = MECHANICAL_LAYOUT["enclosure"]
-    x0 = (enclosure["width"] - b["width_mm"]) / 2
-    y0 = (enclosure["depth"] - b["height_mm"]) / 2
+    x0 = b.get("origin_x_mm", 0.0)
+    y0 = b.get("origin_y_mm", 0.0)
     x1 = x0 + b["width_mm"]
     y1 = y0 + b["height_mm"]
     radius = b["corner_radius_mm"]
@@ -411,11 +474,9 @@ def pcb() -> str:
         f'  (gr_arc (start {q(x0 + radius)} {q(y1)}) (mid {q(x0 + radius - corner_mid)} {q(y1 - radius + corner_mid)}) (end {q(x0)} {q(y1 - radius)}) {edge})',
         f'  (gr_line (start {q(x0)} {q(y1 - radius)}) (end {q(x0)} {q(y0 + radius)}) {edge})',
         f'  (gr_arc (start {q(x0)} {q(y0 + radius)}) (mid {q(x0 + radius - corner_mid)} {q(y0 + radius - corner_mid)}) (end {q(x0 + radius)} {q(y0)}) {edge})',
-        '  (gr_rect (start 54 87) (end 78 93.75) (stroke (width 0.2) (type dash)) (fill none) (layer "Dwgs.User"))',
         f'  (gr_rect (start {q(rf["x_mm"])} {q(rf["y_mm"])}) (end {q(rf["x_mm"] + rf["width_mm"])} {q(rf["y_mm"] + rf["height_mm"])}) (stroke (width 0.2) (type dash_dot)) (fill none) (layer "Dwgs.User"))',
-        '  (gr_text "OPEN MICRO 0.1 / E73 nRF52840 / USB-C + BLE" (at 48 91) (layer "F.SilkS") (effects (font (size 1.1 1.1) (thickness 0.18))))',
-        '  (gr_text "24x14 RF WINDOW / ANTENNA NO COPPER" (at 66 92.5) (layer "F.SilkS") (effects (font (size 0.65 0.65) (thickness 0.11))))',
-        '  (gr_text "J2 BAT 1:+ 2:GND" (at 83 48) (layer "B.SilkS") (effects (font (size 0.6 0.6) (thickness 0.1)) (justify mirror)))',
+        f'  (gr_text "OPEN MICRO 1.0 / {b["name"]}" (at 48 {5 if board_id == "sister" else 91}) (layer "F.SilkS") (effects (font (size 1.1 1.1) (thickness 0.18))))',
+        '  (gr_text "ANTENNA / ALL-LAYER NO COPPER" (at 66 92.5) (layer "F.SilkS") (effects (font (size 0.65 0.65) (thickness 0.11))))',
     ]
     fps: list[str] = []
     # Controls and their reverse-mount status LEDs.
@@ -430,14 +491,15 @@ def pcb() -> str:
         fps.append(fp_hotswap(index, x, y, socket_rotation))
         fps.append(fp_led(index, led_x, led_y))
     encoder = next(item for item in MECHANICAL_LAYOUT["controls"] if item["kind"] == "encoder")
-    joystick = next(item for item in MECHANICAL_LAYOUT["controls"] if item["kind"] == "joystick")
     fps += [
         fp_encoder(*encoder["pcb_center"]),
-        fp_joystick(*joystick["pcb_center"]),
         fp_module(66.25, 85.75, 180),
-        fp_usb(48, 91.55),
+        fp_usb(48, 91.2),
+        fp_interconnect("JTOP"),
+        fp_interconnect("JBOT"),
     ]
     fps.append(fp_led(13, *led_centers[12]))
+    fps += [fp_side_led(item) for item in DATA["leds"]["side_emitters"]]
     component_envelopes = {item["name"]: item for item in MECHANICAL_LAYOUT["component_envelopes"]}
     slide_x, slide_y, _ = component_envelopes["power switch"]["center"]
     reset_x, reset_y, _ = component_envelopes["bottom reset switch"]["center"]
@@ -483,10 +545,10 @@ def pcb() -> str:
     # Level shifter and touch controller.
     fps += [
         fp_chip("U4","SN74AHCT1G125DBVR","Package_TO_SOT_SMD:SOT-23-5",36,70,[("1","GND",-1.1,-0.95),("2","RGB_LV",-1.1,0),("3","GND",-1.1,0.95),("4","RGB_5V_PRE",1.1,0.7),("5","5V_LED",1.1,-0.7)],"C7484",pad_size=(0.9,0.55),body=(2.8,2.8)),
-        fp_2pad("R9","330R RGB","Resistor_SMD:R_0402_1005Metric",32,73,"RGB_5V","RGB_5V_PRE","C25104"),
+        fp_2pad("R9","330R RGB","Resistor_SMD:R_0402_1005Metric",32,73,"RGB_DATA","RGB_5V_PRE","C25104"),
         fp_chip("U5","AT42QT1010-TSHR","Package_TO_SOT_SMD:SOT-23-6",6.5,69.5,[("1","TOUCH",-1.1,-0.9),("2","GND",-1.1,0),("3","TOUCH_SNSK",-1.1,0.9),("4","TOUCH_SNS",1.1,0.9),("5","VDD",1.1,0),("6","GND",1.1,-0.9)],"C74512",pad_size=(0.9,0.55),body=(2.8,3.0)),
         fp_2pad("C14","10nF Cs","Capacitor_SMD:C_0402_1005Metric",6.5,73,"TOUCH_SNS","TOUCH_SNSK","C15195"),
-        fp_2pad("R8","4.7k touch series","Resistor_SMD:R_0402_1005Metric",6.5,76,"TOUCH_SNSK","TOUCH_ELECTRODE","C25900"),
+        fp_2pad("R8","4.7k touch series","Resistor_SMD:R_0402_1005Metric",6.5,76,"TOUCH_SNSK","TOUCH_OUT","C25900"),
         fp_2pad("C16","1uF touch","Capacitor_SMD:C_0402_1005Metric",6.5,79,"VDD","GND","C52923"),
     ]
     # Fourteen-millimeter segmented touch ring around the reverse-mount LED
@@ -497,12 +559,12 @@ def pcb() -> str:
     touch[6] = '    (fp_circle (center 0 0) (end 7 0) (stroke (width 0.2) (type default)) (fill none) (layer "F.Fab"))'
     for idx in (*range(5), *range(8, 12)):
         angle=idx*30; rad=math.radians(angle); px=5.5*math.cos(rad); py=5.5*math.sin(rad)
-        touch.append(smd_pad(touch_ref,"1","TOUCH_ELECTRODE",tx,ty,px,py,2.4,1.8,"F.Cu",rotation=angle+90,register=idx == 0,paste=False))
+        touch.append(smd_pad(touch_ref,"1","TOUCH_OUT",tx,ty,px,py,2.4,1.8,"F.Cu",rotation=angle+90,register=idx == 0,paste=False))
     fps.append(finish(touch))
     # USB ESD beside the receptacle; symmetric via pairs move the protected
     # differential pair to F.Cu over the continuous In1.Cu ground plane.
     fps += [
-        fp_chip("D14","USBLC6-2SC6","Package_TO_SOT_SMD:SOT-23-6",45.8,84.5,[("1","USB_CONN_D+",-1.1,-0.9),("2","GND",-1.1,0),("3","USB_CONN_D-",-1.1,0.9),("4","USB_D-",1.1,0.9),("5","VBUS",1.1,0),("6","USB_D+",1.1,-0.9)],"C7519",pad_size=(0.9,0.55),body=(2.8,3),rotation=90),
+        fp_chip("D22","USBLC6-2SC6","Package_TO_SOT_SMD:SOT-23-6",45.8,84.5,[("1","USB_CONN_D+",-1.1,-0.9),("2","GND",-1.1,0),("3","USB_CONN_D-",-1.1,0.9),("4","USB_D-",1.1,0.9),("5","VBUS",1.1,0),("6","USB_D+",1.1,-0.9)],"C7519",pad_size=(0.9,0.55),body=(2.8,3),rotation=90),
         fp_2pad("R1","5.1k CC1","Resistor_SMD:R_0402_1005Metric",34,89,"CC1","GND","C25905"),
         fp_2pad("R2","5.1k CC2","Resistor_SMD:R_0402_1005Metric",56,88.5,"CC2","GND","C25905"),
     ]
@@ -539,56 +601,100 @@ def pcb() -> str:
         (31,26),(50,26),(12,45),(31,45),(50,45),(72,40),(12,64),
         (31,64),(50,64),(69,64),(40,70),(69,70),(9,83),
     ]
-    bypass_refs = [12,13,15,18,19,20,21,22,23,24,25,26,27,28,29,30,32,33,34]
+    bypass_refs = [12,13,15,18,19,20,21,22,23,24,25,26,27,28,29,30,32,33,44]
     rails = {
         12: "VDD", 13: "SYS_SW", 15: "VDD", 18: "SYS_SW",
         19: "5V_LED", 20: "5V_RAW",
-        **{led_ref: "5V_LED" for led_ref in range(21, 35)},
+        **{led_ref: "5V_LED" for led_ref in (*range(21, 31), 32, 33, 44)},
     }
     for ref_num, (x,y) in zip(bypass_refs, bypass_xy):
         fps.append(fp_2pad(f"C{ref_num}","100nF","Capacitor_SMD:C_0402_1005Metric",x,y,rails[ref_num],"GND","C1525"))
-    # Accessible labeled test pads. Group labels select a representative net.
-    tp_nets = ["VBUS","CHG_SYS","SYS_SW","VDD","5V_LED","BAT","GND","RESET","SWDIO","SWCLK","RGB_5V","RGB_CHAIN13","MX1","JOY_UP","ENC_A","TOUCH"]
-    if len(tp_nets) != len(DATA["test_points"]):
-        raise RuntimeError("test-point label/net manifest differs")
-    local_tp = {
-        "VBUS": (30.0,86.0), "CHG_SYS": (27.0,86.0), "SYS_SW": (24.0,86.0),
-        "VDD": (57.0,75.0), "5V_LED": (32.0,84.0), "BAT": (35.0,84.0),
-        "GND": (32.0,87.0), "RESET": (35.0,82.0), "SWDIO": (86.0,76.0),
-        "SWCLK": (90.0,76.0), "RGB_5V": (35.0,75.0), "RGB_CHAIN13": (4.0,82.0),
-        "MX1": (66.9088,22.1106), "JOY_UP": (90.0,28.0), "ENC_A": (5.0,25.0),
-        "TOUCH": (6.0,84.0),
+    fps.append(fp_2pad("C34","100nF","Capacitor_SMD:C_0402_1005Metric",42,66,"5V_LED","GND","C1525"))
+    side_bypass_xy = [(32, 7.3), (64, 7.3), (88.2, 32), (84, 63), (77, 91), (29, 87), (10.5, 72), (10, 35)]
+    for offset, (x, y) in enumerate(side_bypass_xy, 36):
+        fps.append(fp_2pad(f"C{offset}","100nF","Capacitor_SMD:C_0402_1005Metric",x,y,"5V_LED","GND","C1525"))
+    testpoint_xy = {
+        "top": [(30 + index * 4, 12) for index in range(len(DATA["test_points"]["top"]))],
+        "sister": [(10 + (index % 8) * 6, 84 - (index // 8) * 4) for index in range(len(DATA["test_points"]["sister"]))],
     }
-    for index, (label, net) in enumerate(zip(DATA["test_points"], tp_nets), 1):
-        x, y = local_tp[net]
-        fps.append(add_testpoint(f"TP{index}",net,x,y,layer="F.Cu" if net == "MX1" else "B.Cu",label=label))
+    for current_board, records in DATA["test_points"].items():
+        for record, (x, y) in zip(records, testpoint_xy[current_board]):
+            fps.append(add_testpoint(record["reference"], record["net"], x, y, layer="F.Cu", label=record["label"]))
+    bom_refs = {
+        ref
+        for group in DATA["bom_groups"]
+        if group["board"] == board_id
+        for ref in group["refs"]
+    }
+    allowed_refs = bom_refs | {f"H{index}" for index in range(1, 5)}
+    allowed_refs |= {record["reference"] for record in DATA["test_points"][board_id]}
+    if board_id == "top":
+        allowed_refs.add("J4")
+    def footprint_reference(text: str) -> str:
+        match = re.search(r'\(property "Reference" "([^"]+)"', text)
+        if not match:
+            raise RuntimeError("generated footprint lacks a reference")
+        return match.group(1)
+    fps = [footprint for footprint in fps if footprint_reference(footprint) in allowed_refs]
+    PADS[:] = [pad for pad in PADS if pad.ref in allowed_refs]
+    POSITIONS_copy = {ref: value for ref, value in POSITIONS.items() if ref in allowed_refs}
+    ROTATIONS_copy = {ref: value for ref, value in ROTATIONS.items() if ref in allowed_refs}
+    POSITIONS.clear(); POSITIONS.update(POSITIONS_copy)
+    ROTATIONS.clear(); ROTATIONS.update(ROTATIONS_copy)
+    BOARD_PADS[board_id] = list(PADS)
+    BOARD_POSITIONS[board_id] = dict(POSITIONS)
+    BOARD_ROTATIONS[board_id] = dict(ROTATIONS)
     out += fps
     # Fabrication routing is reviewed source data, separate from component
     # placement so every released trace and via remains deterministic.
-    load_routes()
+    load_routes(board_id)
     out += emit_routes()
-    out += ground_zones_and_keepouts()
+    out += ground_zones_and_keepouts(board_id)
     out.append(")")
     return "\n".join(out) + "\n"
 
 
 
-def load_routes() -> None:
-    """Load the reviewed route snapshot described by hardware/routes.json."""
-    if ROUTES.get("schema") != 1:
+def load_routes(board_id: str) -> None:
+    """Load one board's reviewed route view from hardware/routes.json."""
+    if ROUTES.get("schema") != 2 or ROUTES.get("identity") != ["board_id", "reference"]:
         raise RuntimeError("unsupported hardware route schema")
     if ROUTES.get("segment_fields") != ["net", "layer", "x1_mm", "y1_mm", "x2_mm", "y2_mm", "width_mm"]:
         raise RuntimeError("hardware route segment fields differ")
     if ROUTES.get("via_fields") != ["net", "x_mm", "y_mm", "diameter_mm", "drill_mm"]:
         raise RuntimeError("hardware route via fields differ")
-    segments = [tuple(item) for item in ROUTES["segments"]]
-    vias = [tuple(item) for item in ROUTES["vias"]]
-    bad_nets = {item[0] for item in (*segments, *vias)} - NET.keys()
+    if ROUTES.get("microvia_fields") != ["net", "x_mm", "y_mm", "diameter_mm", "drill_mm", "start_layer", "end_layer"]:
+        raise RuntimeError("hardware route microvia fields differ")
+    route_set = ROUTES["boards"][board_id]
+    include_nets = set(route_set.get("include_nets", ()))
+    exclude_nets = set(route_set.get("exclude_nets", ()))
+    renames = route_set.get("net_renames", {})
+
+    def selected(net: str) -> bool:
+        return (not include_nets or net in include_nets) and net not in exclude_nets
+
+    segments = [
+        (renames.get(item[0], item[0]), *item[1:])
+        for item in ROUTES["segments"]
+        if selected(item[0])
+    ]
+    segments += [tuple(item) for item in route_set["extra_segments"]]
+    vias = [
+        (renames.get(item[0], item[0]), *item[1:])
+        for item in ROUTES["vias"]
+        if selected(item[0])
+    ]
+    vias += [tuple(item) for item in route_set["extra_vias"]]
+    microvias = [tuple(item) for item in route_set.get("extra_microvias", ())]
+    bad_nets = {item[0] for item in (*segments, *vias, *microvias)} - NET.keys()
     bad_layers = {item[1] for item in segments} - {"F.Cu", "In1.Cu", "In2.Cu", "B.Cu"}
-    if bad_nets or bad_layers:
-        raise RuntimeError(f"invalid routed geometry: nets={sorted(bad_nets)}, layers={sorted(bad_layers)}")
+    bad_microvia_layers = {layer for item in microvias for layer in item[5:]} - {"F.Cu", "In1.Cu", "In2.Cu", "B.Cu"}
+    if bad_nets or bad_layers or bad_microvia_layers:
+        raise RuntimeError(f"invalid routed geometry: nets={sorted(bad_nets)}, layers={sorted(bad_layers | bad_microvia_layers)}")
     ROUTE_SEGMENTS.extend(segments)
     ROUTE_VIAS.extend(vias)
+    ROUTE_MICROVIAS.extend(microvias)
+
 
 
 def emit_routes() -> list[str]:
@@ -598,51 +704,56 @@ def emit_routes() -> list[str]:
         out.append(f'  (segment (start {qr(x1)} {qr(y1)}) (end {qr(x2)} {qr(y2)}) (width {qr(width)}) (layer "{layer}") (net {NET[net]}))')
     for net,x,y,size,drill in ROUTE_VIAS:
         out.append(f'  (via (at {qr(x)} {qr(y)}) (size {qr(size)}) (drill {qr(drill)}) (layers "F.Cu" "B.Cu") (net {NET[net]}))')
+    for net,x,y,size,drill,start_layer,end_layer in ROUTE_MICROVIAS:
+        out.append(f'  (via micro (at {qr(x)} {qr(y)}) (size {qr(size)}) (drill {qr(drill)}) (layers "{start_layer}" "{end_layer}") (net {NET[net]}))')
     return out
 
 
-def ground_zones_and_keepouts() -> list[str]:
+def ground_zones_and_keepouts(board_id: str) -> list[str]:
     out=[]
-    # Continuous ground reference on L2 and broad ground pours on outer layers.
-    out.append(f'  (zone (net {NET["5V_LED"]}) (net_name "5V_LED") (layer "In2.Cu") (hatch edge 0.5) (connect_pads (clearance 0.2)) (min_thickness 0.15) (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.25)) (polygon (pts (xy 2.8 2.8) (xy 93.2 2.8) (xy 93.2 93.2) (xy 2.8 93.2))))')
+    board = DATA["boards"][board_id]
+    x0 = board.get("origin_x_mm", 0.0) + 0.3
+    y0 = board.get("origin_y_mm", 0.0) + 0.3
+    x1 = board.get("origin_x_mm", 0.0) + board["width_mm"] - 0.3
+    y1 = board.get("origin_y_mm", 0.0) + board["height_mm"] - 0.3
+    polygon = f"(xy {q(x0)} {q(y0)}) (xy {q(x1)} {q(y0)}) (xy {q(x1)} {q(y1)}) (xy {q(x0)} {q(y1)})"
+    out.append(f'  (zone (net {NET["5V_LED"]}) (net_name "5V_LED") (layer "In2.Cu") (hatch edge 0.5) (connect_pads (clearance 0.2)) (min_thickness 0.15) (fill yes (thermal_gap 0.25) (thermal_bridge_width 0.25)) (polygon (pts {polygon})))')
     for layer,clearance in [("In1.Cu",0.2),("F.Cu",0.25),("B.Cu",0.25)]:
-        out.append(f'  (zone (net {NET["GND"]}) (net_name "GND") (layer "{layer}") (hatch edge 0.5) (connect_pads (clearance {clearance})) (min_thickness 0.15) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts (xy 2.6 2.6) (xy 93.4 2.6) (xy 93.4 93.4) (xy 2.6 93.4))))')
-    # Enforced all-copper antenna keepout.
-    rf = DATA["board"]["antenna_keepout"]
-    x0, y0 = rf["x_mm"], rf["y_mm"]
-    x1, y1 = x0 + rf["width_mm"], y0 + rf["height_mm"]
+        out.append(f'  (zone (net {NET["GND"]}) (net_name "GND") (layer "{layer}") (hatch edge 0.5) (connect_pads (clearance {clearance})) (min_thickness 0.15) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts {polygon})))')
+    rf = board["antenna_keepout"]
+    rf_x0, rf_y0 = rf["x_mm"], rf["y_mm"]
+    rf_x1, rf_y1 = rf_x0 + rf["width_mm"], rf_y0 + rf["height_mm"]
     out.append(
         f'  (zone (net 0) (net_name "") (layers "F.Cu" "In1.Cu" "In2.Cu" "B.Cu") '
         f'(hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) '
         f'(copperpour not_allowed) (footprints allowed)) '
-        f'(polygon (pts (xy {q(x0)} {q(y0)}) (xy {q(x1)} {q(y0)}) '
-        f'(xy {q(x1)} {q(y1)}) (xy {q(x0)} {q(y1)}))))'
+        f'(polygon (pts (xy {q(rf_x0)} {q(rf_y0)}) (xy {q(rf_x1)} {q(rf_y0)}) '
+        f'(xy {q(rf_x1)} {q(rf_y1)}) (xy {q(rf_x0)} {q(rf_y1)}))))'
     )
-    # Four rectangles form a copper-free touch annulus while leaving a 6x6 mm
-    # central aperture for the reverse-mount LED and its inward-facing vias.
-    touch_rects = [
-        (10.425, 67.575, 16.425, 85.575),
-        (22.425, 67.575, 28.425, 85.575),
-        (16.425, 67.575, 22.425, 73.575),
-        (16.425, 79.575, 22.425, 85.575),
-    ]
-    for tx0, ty0, tx1, ty1 in touch_rects:
-        points = (
-            f'(xy {q(tx0)} {q(ty0)}) (xy {q(tx1)} {q(ty0)}) '
-            f'(xy {q(tx1)} {q(ty1)}) (xy {q(tx0)} {q(ty1)})'
-        )
-        out.append(
-            f'  (zone (net 0) (net_name "") (layer "F.Cu") (hatch edge 0.5) '
-            f'(keepout (tracks allowed) (vias not_allowed) (pads allowed) '
-            f'(copperpour not_allowed) (footprints allowed)) (polygon (pts {points})))'
-        )
-        out.append(
-            f'  (zone (net 0) (net_name "") (layers "B.Cu" "In1.Cu" "In2.Cu") '
-            f'(hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) '
-            f'(pads allowed) (copperpour not_allowed) (footprints allowed)) '
-            f'(polygon (pts {points})))'
-        )
-
+    if board_id == "top":
+        touch_rects = [
+            (10.425, 67.575, 16.425, 73.575),
+            (10.425, 79.575, 16.425, 85.575),
+            (22.425, 67.575, 28.425, 85.575),
+            (16.425, 67.575, 22.425, 73.575),
+            (16.425, 79.575, 22.425, 85.575),
+        ]
+        for tx0, ty0, tx1, ty1 in touch_rects:
+            points = (
+                f'(xy {q(tx0)} {q(ty0)}) (xy {q(tx1)} {q(ty0)}) '
+                f'(xy {q(tx1)} {q(ty1)}) (xy {q(tx0)} {q(ty1)})'
+            )
+            out.append(
+                f'  (zone (net 0) (net_name "") (layer "F.Cu") (hatch edge 0.5) '
+                f'(keepout (tracks allowed) (vias not_allowed) (pads allowed) '
+                f'(copperpour not_allowed) (footprints allowed)) (polygon (pts {points})))'
+            )
+            out.append(
+                f'  (zone (net 0) (net_name "") (layers "B.Cu" "In1.Cu" "In2.Cu") '
+                f'(hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) '
+                f'(pads allowed) (copperpour not_allowed) (footprints allowed)) '
+                f'(polygon (pts {points})))'
+            )
     return out
 
 def component_values() -> dict[str, str]:
@@ -655,8 +766,8 @@ def component_values() -> dict[str, str]:
 
 
 
-def native_schematic() -> str:
-    """Generate a self-contained native KiCad schematic with connected passive pins."""
+def native_schematic(board_id: str) -> str:
+    """Generate one board's self-contained native KiCad schematic."""
     values = component_values()
     footprints = {
         ref: group["footprint"]
@@ -665,7 +776,7 @@ def native_schematic() -> str:
     }
     pads_by_ref: dict[str, list[Pad]] = {}
     seen: set[tuple[str, str, str | None]] = set()
-    for pad in PADS:
+    for pad in BOARD_PADS[board_id]:
         key = (pad.ref, pad.number, pad.net)
         if key in seen:
             continue
@@ -690,7 +801,7 @@ def native_schematic() -> str:
             f" (show_name no) (do_not_autoplace no){hidden} {effects(hide=False)})"
         )
 
-    root_uuid = uid("schematic-root")
+    root_uuid = uid(f"schematic-root-{board_id}")
     lines = [
         "(kicad_sch",
         "  (version 20260306)",
@@ -699,9 +810,9 @@ def native_schematic() -> str:
         f'  (uuid "{root_uuid}")',
         '  (paper "A2")',
         "  (title_block",
-        '    (title "Open Micro / E73 nRF52840 / USB-C / BLE / power / direct controls")',
-        '    (date "2026-07-16")',
-        '    (rev "0.1 first article")',
+        f'    (title "Open Micro / {DATA["boards"][board_id]["name"]}")',
+        '    (date "2026-07-28")',
+        '    (rev "1.0 two-board exposed-PCB")',
         '    (company "Open Micro Contributors")',
         '    (comment 1 "CERN-OHL-S-2.0 / generated source-complete manufacturing schematic")',
         '    (comment 2 "Passive fitted-part symbols preserve exact PCB pad numbers and named nets")',
@@ -778,7 +889,7 @@ def native_schematic() -> str:
             record.append(f'    (pin "{index + 1}" (uuid "{uid(f"native-sch-pin-{ref}-{index + 1}")}"))')
         record += [
             "    (instances",
-            '      (project "open-micro"',
+            f'      (project "open-micro-{board_id}"',
             f'        (path "/{root_uuid}" (reference "{ref}") (unit 1))',
             "      )",
             "    )",
@@ -884,8 +995,42 @@ def custom_footprint_sources() -> dict[str, str]:
   (pad "2" smd roundrect (at 2.4 0) (size 1.4 1.4) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
 )
 """
+    side_led = """(footprint "SK6812MINI-E_SideEmitter" (version 20240108) (generator open_micro_generate)
+  (layer "F.Cu")
+  (descr "SK6812MINI-E rotated to emit through the sister-board edge into the frosted wall")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -3.2) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "SK6812MINI-E_SideEmitter" (at 0 3.2) (layer "F.Fab") (effects (font (size 1 1))))
+  (fp_rect (start -1.8 -1.6) (end 1.8 1.6) (stroke (width 0.15) (type default)) (fill none) (layer "F.Fab"))
+  (pad "1" smd roundrect (at -1.1 0.75) (size 1 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "2" smd roundrect (at -1.1 -0.75) (size 1 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "3" smd roundrect (at 1.1 -0.75) (size 1 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "4" smd roundrect (at 1.1 0.75) (size 1 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+)
+"""
+    def df40_source(name: str, description: str) -> str:
+        rows = [
+            f'(footprint "{name}" (version 20240108) (generator open_micro_generate)',
+            '  (layer "F.Cu")',
+            f'  (descr "{description}")',
+            '  (attr smd)',
+            '  (fp_text reference "REF**" (at 0 -2.6) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+            f'  (fp_text value "{name}" (at 0 2.6) (layer "F.Fab") (effects (font (size 0.7 0.7))))',
+            '  (fp_rect (start -3 -1.8) (end 3 1.8) (stroke (width 0.12) (type default)) (fill none) (layer "F.Fab"))',
+        ]
+        for number in range(1, 25):
+            if number <= 12:
+                px, py = -2.2 + (number - 1) * 0.4, -1.15
+            else:
+                px, py = 2.2 - (number - 13) * 0.4, 1.15
+            rows.append(f'  (pad "{number}" smd roundrect (at {q(px)} {q(py)}) (size 0.25 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))')
+        rows += [")", ""]
+        return "\n".join(rows)
     return {
         "SK6812MINI-E_ReverseMount.kicad_mod": led,
+        "SK6812MINI-E_SideEmitter.kicad_mod": side_led,
+        "DF40C-24DS-0.4V_24.kicad_mod": df40_source("DF40C-24DS-0.4V_24", "Hirose DF40 24-position keyed receptacle"),
+        "DF40HC-4.0-24DP-0.4V_24.kicad_mod": df40_source("DF40HC-4.0-24DP-0.4V_24", "Hirose DF40 24-position 4.0 mm keyed header"),
         "PEC11R-4215F-S0024.kicad_mod": encoder,
         "XAL4020.kicad_mod": inductor,
         "EVQP7A01P.kicad_mod": reset,
@@ -896,54 +1041,134 @@ def csv_text(rows: list[dict[str,object]], fields: list[str]) -> str:
     stream=io.StringIO(newline=""); writer=csv.DictWriter(stream,fieldnames=fields,lineterminator="\n"); writer.writeheader(); writer.writerows(rows); return stream.getvalue()
 
 
-def assembly_files() -> tuple[str,str,str,str]:
-    bom=[]
-    for group in DATA["bom_groups"]:
-        bom.append({"Comment":group["value"],"Designator":",".join(group["refs"]),"Footprint":group["footprint"],"MPN":group.get("mpn",group["value"]),"LCSC Part #":group["lcsc"],"Assembly":group["assembly"],"Route":group.get("route","")})
-    # Placements come from footprint anchors, not asymmetric pad centroids.
-    cpl=[]
-    for group in DATA["bom_groups"]:
-        if group["assembly"]!="SMT": continue
+def assembly_files(board_id: str) -> tuple[str, str, str]:
+    groups = [group for group in DATA["bom_groups"] if group["board"] == board_id]
+    bom = [
+        {
+            "Comment": group["value"],
+            "Designator": ",".join(group["refs"]),
+            "Footprint": group["footprint"],
+            "MPN": group.get("mpn", group["value"]),
+            "LCSC Part #": group["lcsc"],
+            "Assembly": group["assembly"],
+            "Route": group.get("route", ""),
+        }
+        for group in groups
+    ]
+    positions = BOARD_POSITIONS[board_id]
+    rotations = BOARD_ROTATIONS[board_id]
+    cpl = []
+    for group in groups:
+        if group["assembly"] != "SMT":
+            continue
         for ref in group["refs"]:
-            if ref not in POSITIONS: raise RuntimeError(f"SMT BOM reference has no generated footprint: {ref}")
-            x, y, layer = POSITIONS[ref]
+            if ref not in positions:
+                raise RuntimeError(f"{board_id} SMT BOM reference has no generated footprint: {ref}")
+            x, y, layer = positions[ref]
             cpl.append({
                 "Designator": ref,
                 "Mid X": f"{x:.3f}mm",
                 "Mid Y": f"{y:.3f}mm",
                 "Layer": "Bottom" if layer.startswith("B.") else "Top",
-                "Rotation": q(ROTATIONS[ref]),
+                "Rotation": q(rotations[ref]),
             })
-    hand=[]
-    for group in DATA["bom_groups"]:
-        if group["assembly"] in ("HAND","DNP"):
-            for ref in group["refs"]: hand.append({"Designator":ref,"Part":group["value"],"MPN":group.get("mpn",group["value"]),"Qty":"1","Procurement route":group.get("route","")})
-    external=[{"Item":p["item"],"Part":p["part"],"Qty":p["qty"],"Buy":p["buy"],"Supplier":p["supplier"],"Critical check":p["critical_check"]} for p in DATA["external_parts"]]
+    hand = [
+        {
+            "Designator": ref,
+            "Part": group["value"],
+            "MPN": group.get("mpn", group["value"]),
+            "Qty": "1",
+            "Procurement route": group.get("route", ""),
+        }
+        for group in groups
+        if group["assembly"] in ("HAND", "DNP")
+        for ref in group["refs"]
+    ]
     return (
-        csv_text(bom,["Comment","Designator","Footprint","MPN","LCSC Part #","Assembly","Route"]),
-        csv_text(cpl,["Designator","Mid X","Mid Y","Layer","Rotation"]),
-        csv_text(hand,["Designator","Part","MPN","Qty","Procurement route"]),
-        csv_text(external,["Item","Part","Qty","Buy","Supplier","Critical check"]),
+        csv_text(bom, ["Comment", "Designator", "Footprint", "MPN", "LCSC Part #", "Assembly", "Route"]),
+        csv_text(cpl, ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]),
+        csv_text(hand, ["Designator", "Part", "MPN", "Qty", "Procurement route"]),
     )
 
 
 def outputs() -> dict[Path,str]:
-    board=pcb()
-    bom,cpl,hand,external=assembly_files()
-    schematic_text=native_schematic()
-    footprint_sources=custom_footprint_sources()
-    return {
-        KICAD/"open-micro.kicad_pcb": board,
-        KICAD/"open-micro.kicad_sch": schematic_text,
-        KICAD/"OpenMicro.kicad_sym": native_schematic_library(schematic_text),
-        KICAD/"sym-lib-table": '(sym_lib_table (version 7) (lib (name "OpenMicro")(type "KiCad")(uri "${KIPRJMOD}/OpenMicro.kicad_sym")(options "")(descr "Open Micro generated fitted-part symbols")))\n',
-        **{LIB/name: text for name,text in footprint_sources.items()},
-        GEN/"jlc_bom.csv": bom,
-        GEN/"jlc_cpl.csv": cpl,
-        GEN/"hand-assembly.csv": hand,
-        GEN/"external-parts.csv": external,
-        GEN/"fabrication.json": json.dumps({"format":"open-micro-electronics-release-v2","kicad":"10.x","stackup":DATA["board"]["stackup"],"board":DATA["board"],"assembly":{"pcba":"JLCPCB SMT quotation; hand parts excluded","enclosure":"JLC3DP MJF or JLCCNC quote separately"},"test_points":DATA["test_points"],"source":"hardware/electronics.json"},indent=2,sort_keys=True)+"\n",
+    top_board = pcb("top")
+    sister_board = pcb("sister")
+    top_schematic = native_schematic("top")
+    sister_schematic = native_schematic("sister")
+    top_bom, top_cpl, top_hand = assembly_files("top")
+    sister_bom, sister_cpl, sister_hand = assembly_files("sister")
+    footprint_sources = custom_footprint_sources()
+    external = csv_text(
+        [
+            {
+                "Item": part["item"],
+                "Part": part["part"],
+                "Qty": part["qty"],
+                "Buy": part["buy"],
+                "Supplier": part["supplier"],
+                "Critical check": part["critical_check"],
+            }
+            for part in DATA["external_parts"]
+        ],
+        ["Item", "Part", "Qty", "Buy", "Supplier", "Critical check"],
+    )
+    project_text = (KICAD / "project-template.kicad_pro").read_text()
+    interface = {
+        "format": "open-micro-electronics-release-v3",
+        "kicad": "10.x",
+        "boards": DATA["boards"],
+        "board_files": {
+            "top": "hardware/kicad/open-micro-top.kicad_pcb",
+            "sister": "hardware/kicad/open-micro-sister.kicad_pcb",
+        },
+        "schematic_files": {
+            "top": "hardware/kicad/open-micro-top.kicad_sch",
+            "sister": "hardware/kicad/open-micro-sister.kicad_sch",
+        },
+        "interconnect": DATA["interconnect"],
+        "leds": DATA["leds"],
+        "test_points": DATA["test_points"],
+        "assembly": {
+            "pcba": "Per-board JLCPCB SMT quotation; HAND and DNP rows excluded from CPL",
+            "mating_order": ["sister", "JBOT", "JTOP", "top"],
+        },
+        "source": "hardware/electronics.json",
     }
+    sym_table = '(sym_lib_table (version 7) (lib (name "OpenMicro")(type "KiCad")(uri "${KIPRJMOD}/OpenMicro.kicad_sym")(options "")(descr "Open Micro generated fitted-part symbols")))\n'
+    result = {
+        KICAD / "open-micro-top.kicad_pcb": top_board,
+        KICAD / "open-micro-top.kicad_sch": top_schematic,
+        KICAD / "open-micro-top.kicad_pro": project_text,
+        KICAD / "open-micro-sister.kicad_pcb": sister_board,
+        KICAD / "open-micro-sister.kicad_sch": sister_schematic,
+        KICAD / "open-micro-sister.kicad_pro": project_text,
+        KICAD / "OpenMicro.kicad_sym": native_schematic_library(sister_schematic),
+        KICAD / "sym-lib-table": sym_table,
+        **{LIB / name: text for name, text in footprint_sources.items()},
+        GEN / "top/jlc_bom.csv": top_bom,
+        GEN / "top/jlc_cpl.csv": top_cpl,
+        GEN / "top/hand-assembly.csv": top_hand,
+        GEN / "sister/jlc_bom.csv": sister_bom,
+        GEN / "sister/jlc_cpl.csv": sister_cpl,
+        GEN / "sister/hand-assembly.csv": sister_hand,
+        GEN / "external-parts.csv": external,
+        GEN / "assembly-interface.json": json.dumps(interface, indent=2, sort_keys=True) + "\n",
+    }
+    for board_id in ("top", "sister"):
+        result[GEN / f"{board_id}/fabrication.json"] = json.dumps(
+            {
+                "format": "open-micro-board-fabrication-v3",
+                "board_id": board_id,
+                "board": DATA["boards"][board_id],
+                "test_points": DATA["test_points"][board_id],
+                "interconnect_reference": "JTOP" if board_id == "top" else "JBOT",
+                "source": "hardware/electronics.json",
+            },
+            indent=2,
+            sort_keys=True,
+        ) + "\n"
+    return result
 
 
 def main() -> int:

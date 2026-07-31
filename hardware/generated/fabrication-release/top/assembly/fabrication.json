@@ -1,0 +1,66 @@
+{
+  "board": {
+    "antenna_keepout": {
+      "all_copper_layers": true,
+      "height_mm": 9.0,
+      "width_mm": 24.0,
+      "x_mm": 54.0,
+      "y_mm": 87.0
+    },
+    "corner_radius_mm": 11.0,
+    "height_mm": 96.0,
+    "id": "top",
+    "layers": 4,
+    "name": "top_control_pcb",
+    "outer_copper_mm": 0.035,
+    "outer_dielectric_er": 4.4,
+    "outer_dielectric_mm": 0.2104,
+    "solder_mask": "matte black both sides",
+    "stackup": "JLC04161H-7628",
+    "structural_top_surface": true,
+    "surface_finish": "ENIG",
+    "thickness_mm": 1.6,
+    "width_mm": 96.0
+  },
+  "board_id": "top",
+  "format": "open-micro-board-fabrication-v3",
+  "interconnect_reference": "JTOP",
+  "source": "hardware/electronics.json",
+  "test_points": [
+    {
+      "label": "5V_LED",
+      "net": "5V_LED",
+      "reference": "TP_TOP1"
+    },
+    {
+      "label": "GND",
+      "net": "GND",
+      "reference": "TP_TOP2"
+    },
+    {
+      "label": "RGB_DATA",
+      "net": "RGB_DATA",
+      "reference": "TP_TOP3"
+    },
+    {
+      "label": "RGB_RETURN",
+      "net": "RGB_RETURN",
+      "reference": "TP_TOP4"
+    },
+    {
+      "label": "MX_GROUP",
+      "net": "MX1",
+      "reference": "TP_TOP5"
+    },
+    {
+      "label": "ENCODER_GROUP",
+      "net": "ENC_A",
+      "reference": "TP_TOP6"
+    },
+    {
+      "label": "TOUCH_OUT",
+      "net": "TOUCH_OUT",
+      "reference": "TP_TOP7"
+    }
+  ]
+}

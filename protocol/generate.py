@@ -235,6 +235,9 @@ export function parseIpcMessage(line: string): IpcMessage {
   return v as IpcMessage;
 }
 '''
+    control_maximum = schema["$defs"]["control"]["maximum"]
+    ipc_rs = ipc_rs.replace("v.control > 20", f"v.control > {control_maximum}")
+    ipc_ts = ipc_ts.replace("Number(v.control) > 20", f"Number(v.control) > {control_maximum}")
 
     rust = rustfmt(rust)
     ipc_rs = rustfmt(ipc_rs)
@@ -243,10 +246,10 @@ export function parseIpcMessage(line: string): IpcMessage {
     fixtures = {
         "packet_size": protocol["packet_size"],
         "vectors": [
-            {"name": "get-info-seq-0", "bytes": [1, 1, 0, 0] + [0] * 16},
+            {"name": "get-info-seq-0", "bytes": [protocol["major"], 1, 0, 0] + [0] * 16},
             {"name": "agent-1-breathe-blue-seq-42", "bytes": packet},
-            {"name": "release-all-seq-255", "bytes": [1, 18, 255, 1, 255] + [0] * 15},
-            {"name": "bootloader-seq-7", "bytes": [1, 48, 7, 4, 79, 77, 85, 70] + [0] * 12},
+            {"name": "release-all-seq-255", "bytes": [protocol["major"], 18, 255, 1, 255] + [0] * 15},
+            {"name": "bootloader-seq-7", "bytes": [protocol["major"], 48, 7, 4, 79, 77, 85, 70] + [0] * 12},
         ],
     }
     schema_digest = canonical(schema)

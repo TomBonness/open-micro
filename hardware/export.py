@@ -21,9 +21,9 @@ from tools.deterministic import (  # noqa: E402
     write_manifest,
 )
 
-PCB = ROOT / "hardware/kicad/open-micro.kicad_pcb"
-PROJECT = ROOT / "hardware/kicad/open-micro.kicad_pro"
-SCHEMATIC = ROOT / "hardware/kicad/open-micro.kicad_sch"
+BOARD_IDS = ("top", "sister")
+KICAD = ROOT / "hardware/kicad"
+GENERATED = ROOT / "hardware/generated"
 GERBER_LAYERS = ",".join(
     (
         "F.Cu",
@@ -59,86 +59,129 @@ def run(command: list[str]) -> None:
     subprocess.run(command, cwd=ROOT, env=environment, check=True)
 
 
-def export(output: Path, kicad: Path) -> None:
-    if output.exists():
-        shutil.rmtree(output)
-    gerbers = output / "gerbers"
-    reports = output / "reports"
-    assembly = output / "assembly"
-    for directory in (gerbers, reports, assembly):
+def export_board(output: Path, kicad: Path, board_id: str) -> None:
+    board_output = output / board_id
+    gerbers = board_output / "gerbers"
+    reports = board_output / "reports"
+    assembly = board_output / "assembly"
+    work = board_output / ".work"
+    for directory in (gerbers, reports, assembly, work):
         directory.mkdir(parents=True, exist_ok=True)
 
-    run([sys.executable, "hardware/generate.py"])
-    run([sys.executable, "hardware/check.py"])
-    work = output / ".work"
-    work.mkdir()
-    work_pcb = work / "open-micro.kicad_pcb"
-    shutil.copyfile(PCB, work_pcb)
-    shutil.copyfile(PROJECT, work / "open-micro.kicad_pro")
+    stem = f"open-micro-{board_id}"
+    source_pcb = KICAD / f"{stem}.kicad_pcb"
+    source_project = KICAD / f"{stem}.kicad_pro"
+    source_schematic = KICAD / f"{stem}.kicad_sch"
+    work_pcb = work / f"{stem}.kicad_pcb"
+    shutil.copyfile(source_pcb, work_pcb)
+    shutil.copyfile(source_project, work / f"{stem}.kicad_pro")
+
     run([
-        str(kicad), "pcb", "drc", "--refill-zones", "--save-board",
-        "--exit-code-violations", "-o", str(reports / "drc.rpt"), str(work_pcb),
+        str(kicad),
+        "pcb",
+        "drc",
+        "--refill-zones",
+        "--save-board",
+        "--exit-code-violations",
+        "-o",
+        str(reports / "drc.rpt"),
+        str(work_pcb),
     ])
-    run([str(kicad), "sch", "erc", "--exit-code-violations", "-o", str(reports / "erc.rpt"), str(SCHEMATIC)])
-    shutil.copyfile(PCB, work_pcb)
-    run([str(kicad), "pcb", "export", "gerbers", "--output", f"{gerbers}/", "--layers", GERBER_LAYERS, str(work_pcb)])
-    run(
-        [
-            str(kicad),
-            "pcb",
-            "export",
-            "drill",
-            "--output",
-            f"{gerbers}/",
-            "--format",
-            "excellon",
-            "--excellon-units",
-            "mm",
-            "--excellon-separate-th",
-            "--generate-report",
-            "--report-path",
-            str(gerbers / "drill-report.txt"),
-            str(work_pcb),
-        ]
-    )
+    run([
+        str(kicad),
+        "sch",
+        "erc",
+        "--exit-code-violations",
+        "-o",
+        str(reports / "erc.rpt"),
+        str(source_schematic),
+    ])
+    shutil.copyfile(source_pcb, work_pcb)
+    run([
+        str(kicad),
+        "pcb",
+        "export",
+        "gerbers",
+        "--output",
+        f"{gerbers}/",
+        "--layers",
+        GERBER_LAYERS,
+        str(work_pcb),
+    ])
+    run([
+        str(kicad),
+        "pcb",
+        "export",
+        "drill",
+        "--output",
+        f"{gerbers}/",
+        "--format",
+        "excellon",
+        "--excellon-units",
+        "mm",
+        "--excellon-separate-th",
+        "--generate-report",
+        "--report-path",
+        str(gerbers / "drill-report.txt"),
+        str(work_pcb),
+    ])
     shutil.rmtree(work)
 
-    for source in (
-        ROOT / "hardware/generated/jlc_bom.csv",
-        ROOT / "hardware/generated/jlc_cpl.csv",
-        ROOT / "hardware/generated/fabrication.json",
-        ROOT / "hardware/generated/hand-assembly.csv",
-        ROOT / "hardware/generated/external-parts.csv",
-    ):
-        destination = assembly / source.name
-        shutil.copyfile(source, destination)
-
-    for path in output.rglob("*"):
-        if path.is_file():
-            normalize_generated_text(path)
+    for name in ("jlc_bom.csv", "jlc_cpl.csv", "fabrication.json", "hand-assembly.csv"):
+        shutil.copyfile(GENERATED / board_id / name, assembly / name)
 
     expected_suffixes = {".gtl", ".g1", ".g2", ".gbl", ".gtp", ".gbp", ".gto", ".gbo", ".gts", ".gbs", ".gm1"}
     actual_suffixes = {path.suffix for path in gerbers.iterdir() if path.is_file()}
     missing = expected_suffixes - actual_suffixes
     if missing:
-        raise SystemExit(f"fabrication export missing layers: {sorted(missing)}")
-    if not {"open-micro-PTH.drl", "open-micro-NPTH.drl"} <= {path.name for path in gerbers.iterdir()}:
-        raise SystemExit("fabrication export missing separated PTH/NPTH drill files")
+        raise SystemExit(f"{board_id} fabrication export missing layers: {sorted(missing)}")
+    drill_names = {path.name for path in gerbers.iterdir()}
+    if not {f"{stem}-PTH.drl", f"{stem}-NPTH.drl"} <= drill_names:
+        raise SystemExit(f"{board_id} fabrication export missing separated PTH/NPTH drill files")
+    for directory in (gerbers, reports, assembly):
+        for path in directory.iterdir():
+            if path.is_file():
+                normalize_generated_text(path)
+    deterministic_zip(
+        (path for path in gerbers.iterdir() if path.is_file()),
+        board_output / f"{stem}-gerbers.zip",
+        base=gerbers,
+    )
 
-    deterministic_zip((path for path in gerbers.iterdir() if path.is_file()), output / "open-micro-gerbers.zip", base=gerbers)
+
+def export(output: Path, kicad: Path) -> None:
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+    run([sys.executable, "hardware/generate.py"])
+    run([sys.executable, "hardware/check.py"])
+    for board_id in BOARD_IDS:
+        export_board(output, kicad, board_id)
+
+    assembly = output / "assembly"
+    assembly.mkdir()
+    for name in ("assembly-interface.json", "external-parts.csv"):
+        shutil.copyfile(GENERATED / name, assembly / name)
+
+    for path in output.rglob("*"):
+        if path.is_file() and path.suffix != ".zip":
+            normalize_generated_text(path)
+
     kicad_version = subprocess.check_output([str(kicad), "--version"], text=True).strip()
     write_manifest(
         output,
         {
-            "format": "open-micro-electronics-release-v1",
+            "format": "open-micro-electronics-release-v2",
+            "boards": list(BOARD_IDS),
             "kicad_cli": kicad_version,
             "stackup": "JLC04161H-7628",
+            "interface": "assembly/assembly-interface.json",
         },
     )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Export deterministic Open Micro electronics fabrication artifacts")
+    parser = argparse.ArgumentParser(description="Export deterministic Open Micro two-board fabrication artifacts")
     parser.add_argument("--output", type=Path, default=ROOT / "hardware/generated/fabrication-release")
     parser.add_argument("--kicad-cli")
     args = parser.parse_args()

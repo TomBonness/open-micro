@@ -55,7 +55,7 @@
       "type": "string"
     },
     "control": {
-      "maximum": 20,
+      "maximum": 15,
       "minimum": 0,
       "type": "integer"
     },

@@ -279,7 +279,7 @@ mod tests {
                 firmware_minor: 1,
                 firmware_patch: 0,
                 capabilities: 0x3f,
-                control_count: 21,
+                control_count: 16,
                 led_count: 13,
                 max_usb_led_ma: 250,
                 max_battery_led_ma: 120,

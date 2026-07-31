@@ -15,8 +15,6 @@ import {
 import {
   COMMAND_LIGHTS,
   loadOpenMicroConfig,
-  type Direction,
-  type OpenMicroConfig,
 } from "./config.js";
 import type { HostState } from "./generated/ipc.js";
 
@@ -71,8 +69,6 @@ export default function openMicroExtension(pi: ExtensionAPI): void {
       notifyThinkingLevel(level);
       return;
     }
-    const prompt = promptForControl(input, config);
-    if (prompt !== undefined) pi.sendUserMessage(prompt);
   };
 
   const handleAgentControl = (ref: AgentRef, input: ControlInput): void => {
@@ -83,12 +79,6 @@ export default function openMicroExtension(pi: ExtensionAPI): void {
       session.setThinkingLevel(level as Parameters<typeof session.setThinkingLevel>[0]);
       notifyThinkingLevel(level);
       return;
-    }
-    const prompt = promptForControl(input, config);
-    if (prompt !== undefined) {
-      void session.sendUserMessage(prompt).catch((error: unknown) => {
-        warn(`Open Micro could not deliver a joystick prompt to ${ref.displayName}: ${String(error)}`);
-      });
     }
   };
 
@@ -253,19 +243,4 @@ export default function openMicroExtension(pi: ExtensionAPI): void {
   pi.on("auto_retry_end", () => setPrimaryState(turnError ? "error" : "thinking"));
   pi.on("agent_end", () => setPrimaryState(turnError ? "error" : "done"));
   pi.on("session_shutdown", shutdown);
-}
-
-function promptForControl(input: ControlInput, config: OpenMicroConfig): string | undefined {
-  if (input.event !== "press") return undefined;
-  const directions: Partial<Record<number, Direction>> = {
-    16: "up",
-    17: "right",
-    18: "down",
-    19: "left",
-    20: "center",
-  };
-  const direction = directions[input.control];
-  if (!direction) return undefined;
-  const prompt = config.prompts[direction];
-  return prompt === false ? undefined : prompt;
 }

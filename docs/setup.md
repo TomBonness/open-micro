@@ -114,10 +114,10 @@ The extension never blocks OMP when the daemon is absent. It logs the failure on
 - successful agent end: green for four seconds, then idle;
 - failed turn: red blink until the next agent start.
 
-Press one of the six agent keys to select its registered session. Encoder counter-clockwise/clockwise moves that session's thinking level through `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`, clamped at the ends. Joystick presses inject configured user prompts into the selected session.
+Press one of the six agent keys to select its registered session. Encoder counter-clockwise/clockwise moves that session's thinking level through `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`, clamped at the ends. The OMP extension accepts no prompt-injection control or prompt configuration.
 
-Copy `integrations/omp/omp.example.json` to `~/.config/open-micro/omp.json` to customize prompts. A direction may contain a non-empty string up to 4096 bytes or `false` to disable it. Unknown fields or malformed values reject the file and use checked-in defaults.
+Copy `integrations/omp/omp.example.json` to `~/.config/open-micro/omp.json` only to configure optional named command-key lights. Values are exact checked-in color names or `false`; unknown fields or malformed values reject the file and use checked-in defaults.
 
 ## ZMK Studio and Bluetooth
 
-Select a BLE profile on the touch-held configuration layer, then pair `Open Micro` in the operating system. Studio unlock is command key 4 on that layer. Use the official ZMK Studio UI to remap the twelve MX positions; the touch/encoder/joystick recovery controls stay fixed. Five-second joystick-center hold during power-up clears bonds when profile recovery is needed.
+Select a BLE profile on the touch-held configuration layer, then pair `Open Micro` in the operating system. Studio unlock is command key 4 on that layer. Use the official ZMK Studio UI to remap the twelve MX positions; touch and encoder recovery controls stay fixed. Hold encoder press for five seconds during power-up to clear all bonds when profile recovery is needed.

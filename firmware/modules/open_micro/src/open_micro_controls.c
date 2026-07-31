@@ -34,13 +34,8 @@ struct control_input {
 };
 
 static struct control_input inputs[] = {
-    {.gpio = GPIO_DT_SPEC_GET(CONTROLS_NODE, encoder_press_gpios), .control = OM_CONTROL_ENCODER_PRESS},
-    {.gpio = GPIO_DT_SPEC_GET_BY_IDX(CONTROLS_NODE, joystick_gpios, 0), .control = OM_CONTROL_JOYSTICK_UP},
-    {.gpio = GPIO_DT_SPEC_GET_BY_IDX(CONTROLS_NODE, joystick_gpios, 1), .control = OM_CONTROL_JOYSTICK_RIGHT},
-    {.gpio = GPIO_DT_SPEC_GET_BY_IDX(CONTROLS_NODE, joystick_gpios, 2), .control = OM_CONTROL_JOYSTICK_DOWN},
-    {.gpio = GPIO_DT_SPEC_GET_BY_IDX(CONTROLS_NODE, joystick_gpios, 3), .control = OM_CONTROL_JOYSTICK_LEFT},
-    {.gpio = GPIO_DT_SPEC_GET_BY_IDX(CONTROLS_NODE, joystick_gpios, 4),
-     .control = OM_CONTROL_JOYSTICK_CENTER,
+    {.gpio = GPIO_DT_SPEC_GET(CONTROLS_NODE, encoder_press_gpios),
+     .control = OM_CONTROL_ENCODER_PRESS,
      .boot_clear = true},
 };
 static struct k_work_delayable boot_clear_work;
@@ -71,26 +66,26 @@ static int encoder_event_listener(const zmk_event_t *event_header) {
     }
     const struct sensor_value *value = &event->channel_data[0].value;
     encoder_microdegrees += (int64_t)value->val1 * 1000000LL + value->val2;
-    bool connected = host_connected();
+    const bool connected = host_connected();
     while (encoder_microdegrees >= ENCODER_DETENT_MICRODEGREES) {
         open_micro_publish_control(OM_CONTROL_ENCODER_CW, OM_EVENT_ROTATE, 1);
-        if (!connected) om_platform_fallback_control(OM_CONTROL_ENCODER_CW, 1);
+        /* With no host lease, the keymap sensor binding emits consumer volume. */
         encoder_microdegrees -= ENCODER_DETENT_MICRODEGREES;
     }
     while (encoder_microdegrees <= -ENCODER_DETENT_MICRODEGREES) {
         open_micro_publish_control(OM_CONTROL_ENCODER_CCW, OM_EVENT_ROTATE, -1);
-        if (!connected) om_platform_fallback_control(OM_CONTROL_ENCODER_CCW, -1);
+        /* With no host lease, the keymap sensor binding emits consumer volume. */
         encoder_microdegrees += ENCODER_DETENT_MICRODEGREES;
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return connected ? ZMK_EV_EVENT_HANDLED : ZMK_EV_EVENT_BUBBLE;
 }
 ZMK_LISTENER(open_micro_encoder, encoder_event_listener);
 ZMK_SUBSCRIPTION(open_micro_encoder, zmk_sensor_event);
 
 static void clear_boot_bonds(struct k_work *work) {
     (void)work;
-    struct control_input *center = &inputs[ARRAY_SIZE(inputs) - 1];
-    if (center->state) zmk_ble_clear_all_bonds();
+    struct control_input *press = &inputs[0];
+    if (press->state) zmk_ble_clear_all_bonds();
 }
 
 static void control_debounced(struct k_work *work) {
@@ -147,12 +142,7 @@ void om_platform_fallback_control(uint8_t control, int16_t value) {
     switch (control) {
     case OM_CONTROL_ENCODER_CCW: binding = C_VOL_DN; break;
     case OM_CONTROL_ENCODER_CW: binding = C_VOL_UP; break;
-    case OM_CONTROL_ENCODER_PRESS: binding = C_PLAY_PAUSE; break;
-    case OM_CONTROL_JOYSTICK_UP: binding = UP_ARROW; break;
-    case OM_CONTROL_JOYSTICK_RIGHT: binding = RIGHT_ARROW; break;
-    case OM_CONTROL_JOYSTICK_DOWN: binding = DOWN_ARROW; break;
-    case OM_CONTROL_JOYSTICK_LEFT: binding = LEFT_ARROW; break;
-    case OM_CONTROL_JOYSTICK_CENTER: binding = ENTER; break;
+    case OM_CONTROL_ENCODER_PRESS: binding = C_MUTE; break;
     default: return;
     }
     int64_t timestamp = k_uptime_get();

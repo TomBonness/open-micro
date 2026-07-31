@@ -16,6 +16,7 @@ hardware/kicad/open-micro-filled.kicad_pcb
 hardware/kicad/open-micro-v5-*
 hardware/kicad/open-micro-v5.*
 .venv/
+.venv-cad/
 node_modules/
 target/
 build/

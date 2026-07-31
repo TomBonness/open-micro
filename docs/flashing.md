@@ -91,8 +91,9 @@ Distribute the verified `bootloader_mbr.hex` and `bootloader_mbr.uf2`, not the 2
 - Hold touch to access the fixed configuration layer.
 - Agent keys 1–5 select BLE profiles 0–4; agent key 6 toggles USB/BLE output.
 - Command keys 1/2 lower/raise local brightness; command 3 advances the local effect; command 4 invokes Studio unlock; microphone clears the selected bond after its confirmation hold; command 6 returns to layer 0.
-- Hold joystick center for five seconds during power-up to clear BLE bonds when normal profile recovery is unavailable.
+- Hold the encoder press for five seconds during power-up to clear all BLE bonds when normal profile recovery is unavailable. A normal short press is consumer mute when no host subscribes.
 - ZMK Studio may remap the twelve MX bindings and local lighting profile. Host LED leases are volatile and are never stored.
+- Application packets use device protocol 1.1 and report sixteen controls. Hosts and firmware reject incompatible protocol majors rather than attempting a compatibility shim.
 
 ## Recovery invariants
 

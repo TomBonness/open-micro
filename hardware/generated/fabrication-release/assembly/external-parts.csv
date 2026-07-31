@@ -1,0 +1,10 @@
+Item,Part,Qty,Buy,Supplier,Critical check
+protected LiPo battery,EEMB LP503040 600mAh with PCM and JST-PH-2,1,2,EEMB direct or EEMB storefront,maximum 42x32x5.5mm; red wire must land on J2 pin 1
+MX switches,"Cherry MX-compatible five-pin PCB-mount, full height",12,15,Kailh or Cherry authorized keyboard retailer,two PCB locating pins required; transparent housing preferred; no three-pin or low-profile substitutions
+2u stabilizer,Cherry-style PCB-mount 2u stabilizer,1,2,KBDfans or CannonKeys,"PCB-mount, 23.8mm wire spacing"
+vendor keycaps,"uniform XDA/DSA matte dark PBT, 11x 1u plus 1x 2u, MX stems",12,1,authorized keyboard parts vendor,18.5mm 1u and 37.5mm 2u maximum envelopes; no repository-generated printed caps
+CNC bottom,96x96x3mm 6061-T6 aluminum from aluminum-bottom.step,1,1,qualified CNC machine shop,"R11, dark-clear anodize, registration pocket, battery rails, touch exclusion, 5mm M2 tap depth"
+frosted side wall,continuous neutral-frosted polycarbonate from frosted-side-wall.step,1,2,qualified optical plastics supplier,"uniform neutral frost, no tint or metallic coating, registration lips and openings within drawing tolerance"
+encoder knob,18mm dark anodized knob from encoder-knob.step,1,2,qualified CNC or molded-parts supplier,6mm D-shaft fit and 0.8mm minimum keycap clearance
+fasteners,M2x6 socket-head screws for tapped aluminum bosses,4,10,McMaster-Carr,4.0mm minimum thread engagement; no heat-set inserts
+rubber feet,8mm x 2mm self-adhesive silicone feet,4,8,McMaster-Carr,fit generated underside locations

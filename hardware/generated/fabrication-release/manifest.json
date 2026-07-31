@@ -1,0 +1,248 @@
+{
+  "boards": [
+    "top",
+    "sister"
+  ],
+  "files": [
+    {
+      "bytes": 15910,
+      "path": "assembly/assembly-interface.json",
+      "sha256": "d11dcc0d76bca7e0059524e23d8c9f77726ff308ac1dadd701290e87af2054e2"
+    },
+    {
+      "bytes": 1541,
+      "path": "assembly/external-parts.csv",
+      "sha256": "d486f514124d4ffd591f638e207485ca2bfbe53c2d68f3e8de1d26ec9ebca4ac"
+    },
+    {
+      "bytes": 2716,
+      "path": "sister/assembly/fabrication.json",
+      "sha256": "0dd8060090c2671d493ae9a9cb75e11373b41559a7def488294c2254cd4e0ea8"
+    },
+    {
+      "bytes": 243,
+      "path": "sister/assembly/hand-assembly.csv",
+      "sha256": "30ec9520d3dbb3cb81cb334b6c5c5a18ec0e8c556311151a8d17966240f0c46c"
+    },
+    {
+      "bytes": 3821,
+      "path": "sister/assembly/jlc_bom.csv",
+      "sha256": "d1c8c8d108ee67b1a3cd991598cf07b5fe933a424790ccee2d71599a7022fb18"
+    },
+    {
+      "bytes": 2215,
+      "path": "sister/assembly/jlc_cpl.csv",
+      "sha256": "af801d9b4d03fee4cb534a8cf83bac735b1cd0010e244135357b05a4054c0206"
+    },
+    {
+      "bytes": 1256,
+      "path": "sister/gerbers/drill-report.txt",
+      "sha256": "d6eef3ea0ffe2fdbcbc2f5ea2926fcf730e9b4c6b22913b155c649528e79d632"
+    },
+    {
+      "bytes": 42660,
+      "path": "sister/gerbers/open-micro-sister-B_Cu.gbl",
+      "sha256": "b7767bec5f063fd54ce9a656c0f7005da1814ac39e0795d4774ee6bcd11c7218"
+    },
+    {
+      "bytes": 10771,
+      "path": "sister/gerbers/open-micro-sister-B_Mask.gbs",
+      "sha256": "7dcd77ae4814ba3dcfae42d78c626042bc3a7c4848d36fd81b52140ac907ccb9"
+    },
+    {
+      "bytes": 10002,
+      "path": "sister/gerbers/open-micro-sister-B_Paste.gbp",
+      "sha256": "4a3603e65b3e6b3542c3f53353274d5b5632ec6b6daabf93f531aed045290aa9"
+    },
+    {
+      "bytes": 979,
+      "path": "sister/gerbers/open-micro-sister-Edge_Cuts.gm1",
+      "sha256": "af9a3c2f257a660f84e2cbdb4cf060946e803b29d576b9567a3e208aad617683"
+    },
+    {
+      "bytes": 22961,
+      "path": "sister/gerbers/open-micro-sister-F_Cu.gtl",
+      "sha256": "8e047ec6d020c7497265be376017604855a217528d4ddbc8ba732c39454a3f00"
+    },
+    {
+      "bytes": 4725,
+      "path": "sister/gerbers/open-micro-sister-F_Mask.gts",
+      "sha256": "0575da5ce17e689317d1237ef7ae286408ad1e159ea60e8e47035021a63e5ff2"
+    },
+    {
+      "bytes": 3219,
+      "path": "sister/gerbers/open-micro-sister-F_Paste.gtp",
+      "sha256": "893fe68fb9d311a7b0ac405d33b17ad3333c4a0b959fe545ad7a130915558033"
+    },
+    {
+      "bytes": 19557,
+      "path": "sister/gerbers/open-micro-sister-GND plane.g1",
+      "sha256": "246582797e350c3acbbf40c2e7160119ba7c7a4fce2d2df0678d49849f412af5"
+    },
+    {
+      "bytes": 548,
+      "path": "sister/gerbers/open-micro-sister-NPTH.drl",
+      "sha256": "5841c2a9ed5610118c0c0fea6f57341428f1c85665c88b6f34645c957b0f40f0"
+    },
+    {
+      "bytes": 2730,
+      "path": "sister/gerbers/open-micro-sister-PTH.drl",
+      "sha256": "15bbe82423c7309f8110fa4fd1801bda46f773228f4de45044f7d9e9c6323a53"
+    },
+    {
+      "bytes": 458,
+      "path": "sister/gerbers/open-micro-sister-b_silkscreen.gbo",
+      "sha256": "1d28621504e984735002b4d89d1a9595a13f95110de2be723d7f4a07a4799269"
+    },
+    {
+      "bytes": 16560,
+      "path": "sister/gerbers/open-micro-sister-f_silkscreen.gto",
+      "sha256": "a34a69e1a348820f45528e259324f5e162a865b072888baaece6fa1ce45b0876"
+    },
+    {
+      "bytes": 331,
+      "path": "sister/gerbers/open-micro-sister-front-in1.drl",
+      "sha256": "0475ef6e0f62b135e24caeca155991d31a4b6948ead22706ec365042cfb55d54"
+    },
+    {
+      "bytes": 3923,
+      "path": "sister/gerbers/open-micro-sister-job.gbrjob",
+      "sha256": "fd45212597050b4e197d70cfa9d2103dd2dc33c6322e1a98376f0baee127a70d"
+    },
+    {
+      "bytes": 22113,
+      "path": "sister/gerbers/open-micro-sister-power and slow-signal plane.g2",
+      "sha256": "72e11a799e4e6a8ea034020b8e5702edabe78b1e363bcbc891e754966c722155"
+    },
+    {
+      "bytes": 37818,
+      "path": "sister/open-micro-sister-gerbers.zip",
+      "sha256": "d8c5a3031f056d8f0a7d7ab45c0456b2942cf2462b528363a69ac3ebc9775124"
+    },
+    {
+      "bytes": 586,
+      "path": "sister/reports/drc.rpt",
+      "sha256": "636807aceda079c327d5b86dcfb745fc875b07939c96ba10e7a9a334c874d617"
+    },
+    {
+      "bytes": 384,
+      "path": "sister/reports/erc.rpt",
+      "sha256": "55451708dbb50a2ac49c04b97724f5a5f76a8037f2270a5e731531d1d18387a4"
+    },
+    {
+      "bytes": 1393,
+      "path": "top/assembly/fabrication.json",
+      "sha256": "373eee038c50248db4c020773c8d671d60828ae4fe62e6227fe2190b48405d49"
+    },
+    {
+      "bytes": 1800,
+      "path": "top/assembly/hand-assembly.csv",
+      "sha256": "bc3d62535cf2bff745e7790b762bdda83c7147a58df0e2aba6336e0185ef6fe1"
+    },
+    {
+      "bytes": 836,
+      "path": "top/assembly/jlc_bom.csv",
+      "sha256": "4eb131df557da28304f9e99bbde647a4a1223c2ca52b0e88a81752966d2a51a6"
+    },
+    {
+      "bytes": 866,
+      "path": "top/assembly/jlc_cpl.csv",
+      "sha256": "9e2399dfe5565504e7c81bef82d2ff5de4f0bd6ada92b87de4f4be6fd6e338c8"
+    },
+    {
+      "bytes": 978,
+      "path": "top/gerbers/drill-report.txt",
+      "sha256": "eaee19822b4e0abfb1f6176ddad4f4747a1fcb85b9b4d734c02e63e26513f1c8"
+    },
+    {
+      "bytes": 22363,
+      "path": "top/gerbers/open-micro-top-B_Cu.gbl",
+      "sha256": "cc4dfcceb1f0bfe3d9ac82de35d22933e48800a88edfc09269a92c107efa3690"
+    },
+    {
+      "bytes": 7599,
+      "path": "top/gerbers/open-micro-top-B_Mask.gbs",
+      "sha256": "fb9d470964e37300ab6a98e8ffd022c3aeb86f55b2cfb4835ba1b614d1f9546d"
+    },
+    {
+      "bytes": 5378,
+      "path": "top/gerbers/open-micro-top-B_Paste.gbp",
+      "sha256": "4a9a10bea38480cc55acfe8feb5f2dca38d0fdaa4da59a7853c88aca9f8ea1ef"
+    },
+    {
+      "bytes": 2694,
+      "path": "top/gerbers/open-micro-top-Edge_Cuts.gm1",
+      "sha256": "9befb17233f27a45579f37a44819d27c18e0cae624353b2f6acf47f5b722f58f"
+    },
+    {
+      "bytes": 13111,
+      "path": "top/gerbers/open-micro-top-F_Cu.gtl",
+      "sha256": "e718aaa9cec96576d313a7de3ef0b8b6b155a8841c6afdfe57b49d113943dcaa"
+    },
+    {
+      "bytes": 4888,
+      "path": "top/gerbers/open-micro-top-F_Mask.gts",
+      "sha256": "7ba098852a45fef862c7fe0e210c3018aed67a10dc57e8aff6bfcd169bee631e"
+    },
+    {
+      "bytes": 454,
+      "path": "top/gerbers/open-micro-top-F_Paste.gtp",
+      "sha256": "2ef99b040a3e63307b3d20e9acbe869e1969aaa9587b325dc98bb186fffaf160"
+    },
+    {
+      "bytes": 4816,
+      "path": "top/gerbers/open-micro-top-GND plane.g1",
+      "sha256": "baff9a2cda2d9eba354f8fc9bba9ddbfc5639fcd5a1c4d06f5a86e769aeab1cc"
+    },
+    {
+      "bytes": 1162,
+      "path": "top/gerbers/open-micro-top-NPTH.drl",
+      "sha256": "c7c7d404b93f46f33c20ab0a6407a9c72c711bc057d46b884d64ff75935384e3"
+    },
+    {
+      "bytes": 1874,
+      "path": "top/gerbers/open-micro-top-PTH.drl",
+      "sha256": "da46975df9c0b4f34d1d03b2755f2b16632671fb87d3a1ff6df0aaac5ce74e17"
+    },
+    {
+      "bytes": 455,
+      "path": "top/gerbers/open-micro-top-b_silkscreen.gbo",
+      "sha256": "dc48013588a8d88a26b8a1fa42d21d6041552d36f73ecdf765ee4fbe37f178d7"
+    },
+    {
+      "bytes": 18839,
+      "path": "top/gerbers/open-micro-top-f_silkscreen.gto",
+      "sha256": "a07d52e6bf7fdb85a1eb3cd019f0743c5ff3d1762ba2fe0532b204c9d9a4232d"
+    },
+    {
+      "bytes": 3892,
+      "path": "top/gerbers/open-micro-top-job.gbrjob",
+      "sha256": "047a3d63725d130c9f89a62f26596af33d3b367eeb5a2dd1854a60473a185f1e"
+    },
+    {
+      "bytes": 4246,
+      "path": "top/gerbers/open-micro-top-power and slow-signal plane.g2",
+      "sha256": "2b37a6d9cc2ea320c69a03226de5efb30f065d89c83cc0343d224f3dd87cad58"
+    },
+    {
+      "bytes": 23430,
+      "path": "top/open-micro-top-gerbers.zip",
+      "sha256": "9237692eb40649defffa6b23942d42a3f347febe7877cd21354278b6097a3567"
+    },
+    {
+      "bytes": 583,
+      "path": "top/reports/drc.rpt",
+      "sha256": "e25af012aae6e8487d6d6117e4fad0d5cb2f6481f4155e34e208eac99fad08f6"
+    },
+    {
+      "bytes": 384,
+      "path": "top/reports/erc.rpt",
+      "sha256": "55451708dbb50a2ac49c04b97724f5a5f76a8037f2270a5e731531d1d18387a4"
+    }
+  ],
+  "format": "open-micro-electronics-release-v2",
+  "interface": "assembly/assembly-interface.json",
+  "kicad_cli": "10.0.4",
+  "source_date_epoch": 1784073600,
+  "stackup": "JLC04161H-7628"
+}

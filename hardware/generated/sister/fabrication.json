@@ -1,0 +1,128 @@
+{
+  "board": {
+    "antenna_keepout": {
+      "all_copper_layers": true,
+      "height_mm": 3.0,
+      "width_mm": 13.0,
+      "x_mm": 59.5,
+      "y_mm": 90.75
+    },
+    "corner_radius_mm": 8.5,
+    "hdi_microvia": {
+      "diameter_mm": 0.25,
+      "drill_mm": 0.1,
+      "layers": [
+        "F.Cu",
+        "In1.Cu"
+      ],
+      "net": "GND",
+      "pin": 16,
+      "process": "1-step HDI laser-drilled, resin-filled, and copper-capped via-in-pad",
+      "reference": "JBOT",
+      "required": true
+    },
+    "height_mm": 91.0,
+    "id": "sister",
+    "layers": 4,
+    "name": "sister_pcb",
+    "origin_x_mm": 2.5,
+    "origin_y_mm": 2.5,
+    "outer_copper_mm": 0.035,
+    "outer_dielectric_er": 4.4,
+    "outer_dielectric_mm": 0.2104,
+    "outline_source": "placed component and perimeter-emitter courtyards",
+    "solder_mask": "matte black both sides",
+    "stackup": "JLC04161H-7628",
+    "surface_finish": "ENIG",
+    "thickness_mm": 1.6,
+    "usb_diff_impedance_ohm": 90,
+    "usb_gap_mm": 0.15,
+    "usb_layer": "F.Cu",
+    "usb_max_delta_mm": 0.25,
+    "usb_reference_plane": "In1.Cu",
+    "usb_transition_vias_per_net": 2,
+    "usb_width_mm": 0.25,
+    "width_mm": 91.0
+  },
+  "board_id": "sister",
+  "format": "open-micro-board-fabrication-v3",
+  "interconnect_reference": "JBOT",
+  "source": "hardware/electronics.json",
+  "test_points": [
+    {
+      "label": "VBUS",
+      "net": "VBUS",
+      "reference": "TP_BOT1"
+    },
+    {
+      "label": "CHG_SYS",
+      "net": "CHG_SYS",
+      "reference": "TP_BOT2"
+    },
+    {
+      "label": "SYS_SW",
+      "net": "SYS_SW",
+      "reference": "TP_BOT3"
+    },
+    {
+      "label": "VDD",
+      "net": "VDD",
+      "reference": "TP_BOT4"
+    },
+    {
+      "label": "5V_LED",
+      "net": "5V_LED",
+      "reference": "TP_BOT5"
+    },
+    {
+      "label": "BAT",
+      "net": "BAT",
+      "reference": "TP_BOT6"
+    },
+    {
+      "label": "GND",
+      "net": "GND",
+      "reference": "TP_BOT7"
+    },
+    {
+      "label": "RESET",
+      "net": "RESET",
+      "reference": "TP_BOT8"
+    },
+    {
+      "label": "SWDIO",
+      "net": "SWDIO",
+      "reference": "TP_BOT9"
+    },
+    {
+      "label": "SWCLK",
+      "net": "SWCLK",
+      "reference": "TP_BOT10"
+    },
+    {
+      "label": "RGB_DATA",
+      "net": "RGB_DATA",
+      "reference": "TP_BOT11"
+    },
+    {
+      "label": "RGB_RETURN",
+      "net": "RGB_RETURN",
+      "reference": "TP_BOT12"
+    },
+    {
+      "label": "MX_GROUP",
+      "net": "MX1",
+      "reference": "TP_BOT13"
+    },
+    {
+      "label": "ENCODER_GROUP",
+      "net": "ENC_A",
+      "reference": "TP_BOT14"
+    },
+    {
+      "label": "TOUCH_OUT",
+      "net": "TOUCH_OUT",
+      "reference": "TP_BOT15"
+    }
+  ]
+}

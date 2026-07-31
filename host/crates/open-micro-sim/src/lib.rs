@@ -401,8 +401,8 @@ async fn handle_control_client(
                 event,
                 value,
             } => {
-                if control > 20 {
-                    bail!("control must be 0..20");
+                if usize::from(control) >= CONTROLS.len() {
+                    bail!("control must be 0..{}", CONTROLS.len() - 1);
                 }
                 let event = match event.as_str() {
                     "press" => EventType::Press,

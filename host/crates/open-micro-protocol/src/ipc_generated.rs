@@ -183,7 +183,7 @@ fn validate_ipc(message: &IpcMessage) -> Result<(), String> {
             Some(v.client_id.as_str())
         }
         IpcMessage::ControlEvent(v) => {
-            if v.control > 20
+            if v.control > 15
                 || !matches!(v.event.as_str(), "press" | "release" | "rotate")
                 || !(-32768..=32767).contains(&v.value)
             {

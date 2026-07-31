@@ -80,6 +80,8 @@ Effects:
 
 Brightness and TTL are unsigned bytes. A TTL of zero means no retained lease; use a finite lease and refresh it for long-running state. Device disconnects do not extend the original expiry.
 
+The device exposes thirteen logical LED channels even though the assembly contains twenty-one physical emitters. Eight hidden perimeter emitters mirror declared logical sources and are never independently host-addressable.
+
 ## Subscribe to physical controls
 
 ```json
@@ -92,9 +94,9 @@ The daemon emits:
 {"v":1,"type":"control_event","control":14,"event":"rotate","value":1,"selected_client_id":"example:review"}
 ```
 
-Events are `press`, `release`, or `rotate`. Control IDs are canonical in `protocol/open-micro-protocol.json`: agent keys 0–5, command/touch controls 6–12, encoder CCW/CW/press 13–15, and joystick directions/center 16–20.
+Events are `press`, `release`, or `rotate`. Control IDs are canonical in `protocol/open-micro-protocol.json`: agent keys 0–5, command/touch controls 6–12, and encoder CCW/CW/press 13–15. A control above 15 is invalid at the device packet, daemon IPC, simulator, CLI, and integration boundaries.
 
-Pressing an occupied agent key selects that client. With no selection, encoder/joystick events route to the most recently active client. Slot assignment is deterministic: evict the oldest idle/done client first, never evict thinking/running/waiting clients, and leave a new client unlit when all six are active.
+Pressing an occupied agent key selects that client. With no selection, encoder events route to the most recently active client. Slot assignment is deterministic: evict the oldest idle/done client first, never evict thinking/running/waiting clients, and leave a new client unlit when all six are active. OMP uses encoder rotation for selected-session thinking level only; it exposes no hardware prompt-injection path.
 
 ## Device and arbitration notifications
 
@@ -134,6 +136,8 @@ Host-to-device message IDs are `GET_INFO=0x01`, `SET_LED=0x10`, `SET_ALL=0x11`, 
 
 Firmware returns a nonzero ACK for bad version, length, control, effect, value, or forbidden operation. An integration must not retry rejected data unchanged.
 
+An INFO response must report protocol 1.1, sixteen controls, and thirteen logical LEDs. Hosts reject packets or BLE identities whose major is not 1 rather than attempting a compatibility shim.
+
 ## Compatibility rule
 
-A major device or IPC version change is breaking. Minor device information may add capabilities but cannot reinterpret existing bytes. Generate constants and validators with `python3 protocol/generate.py`; `--check` proves checked-in consumers match the canonical manifests.
+Device protocol major changes are breaking; protocol 1.1 retains major 1 and reports minor 1 through INFO. IPC remains newline-delimited JSON version 1. Minor device revisions may add capabilities but cannot reinterpret existing bytes. Generate constants and validators with `python3 protocol/generate.py`; `--check` proves checked-in consumers match the canonical manifests.

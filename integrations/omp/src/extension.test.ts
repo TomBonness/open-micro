@@ -94,18 +94,16 @@ test("extension restores agents, maps lifecycle states, routes controls, and unr
   const previousEndpoint = process.env.OPEN_MICRO_SOCKET;
   const previousConfig = process.env.OPEN_MICRO_OMP_CONFIG;
   const configPath = join(daemon.directory, "omp.json");
-  await writeFile(configPath, JSON.stringify({ joystick: {}, command_lights: { "command-1": "blue" } }));
+  await writeFile(configPath, JSON.stringify({ command_lights: { "command-1": "blue" } }));
   process.env.OPEN_MICRO_OMP_CONFIG = configPath;
   process.env.OPEN_MICRO_SOCKET = daemon.endpoint;
   AgentRegistry.resetGlobalForTests();
   const registry = AgentRegistry.global();
   const subThinking: string[] = [];
-  const subPrompts: string[] = [];
   const subSession = {
     sessionManager: { getSessionId: () => "sub-session" },
     thinkingLevel: "low",
     setThinkingLevel: (level: string) => subThinking.push(level),
-    sendUserMessage: async (prompt: string) => { subPrompts.push(prompt); },
   } as unknown as AgentSession;
   registry.register({
     id: "Worker",
@@ -117,9 +115,7 @@ test("extension restores agents, maps lifecycle states, routes controls, and unr
 
   const handlers = new Map<string, (...args: never[]) => unknown>();
   const thinking: string[] = [];
-  const prompts: string[] = [];
   const thinkingChanged = Promise.withResolvers<void>();
-  const promptSent = Promise.withResolvers<void>();
   const notifications: string[] = [];
   const statuses: Array<string | undefined> = [];
   const warnings: string[] = [];
@@ -134,10 +130,6 @@ test("extension restores agents, maps lifecycle states, routes controls, and unr
       thinkingChanged.resolve();
     },
     getSessionName: () => "Primary",
-    sendUserMessage: (prompt: string) => {
-      prompts.push(prompt);
-      promptSent.resolve();
-    },
   } as unknown as ExtensionAPI;
   const context = {
     sessionManager: { getSessionId: () => "main-session" },
@@ -253,16 +245,6 @@ test("extension restores agents, maps lifecycle states, routes controls, and unr
     assert.equal(thinking.at(-1), "high");
     assert.equal(notifications.at(-1), "Thinking level: high");
 
-    mainSocket.write(`${JSON.stringify({
-      v: 1,
-      type: "control_event",
-      control: 16,
-      event: "press",
-      value: 1,
-      selected_client_id: mainClientId,
-    })}\n`);
-    await promptSent.promise;
-    assert.match(prompts[0] ?? "", /Review the current changes/);
 
     const subUnregistered = waitForWire(
       daemon,
@@ -282,7 +264,6 @@ test("extension restores agents, maps lifecycle states, routes controls, and unr
     await mainUnregistered;
     assert.equal(statuses.at(-1), undefined);
     assert.deepEqual(subThinking, []);
-    assert.deepEqual(subPrompts, []);
     assert.deepEqual(warnings, []);
   } finally {
     emit("session_shutdown");

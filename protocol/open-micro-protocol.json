@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "Open Micro Device Protocol",
-  "protocol": { "major": 1, "minor": 0, "packet_size": 20, "header_size": 4, "max_payload": 16 },
+  "protocol": { "major": 1, "minor": 1, "packet_size": 20, "header_size": 4, "max_payload": 16 },
   "identity": {
     "usb_vid": 4617,
     "usb_pid": 19792,
@@ -43,14 +43,9 @@
     { "id": 10, "name": "microphone", "kind": "mx-2u", "led": true, "row": 3, "column": 1, "column_span": 2, "default_binding": "SPACE" },
     { "id": 11, "name": "command-6", "kind": "mx", "led": true, "row": 3, "column": 3, "default_binding": "ENTER" },
     { "id": 12, "name": "touch", "kind": "capacitive", "led": true, "row": 3, "column": 0, "default_binding": "RGB_PROFILE_TOGGLE" },
-    { "id": 13, "name": "encoder-ccw", "kind": "encoder", "led": false },
-    { "id": 14, "name": "encoder-cw", "kind": "encoder", "led": false },
-    { "id": 15, "name": "encoder-press", "kind": "encoder", "led": false },
-    { "id": 16, "name": "joystick-up", "kind": "joystick", "led": false },
-    { "id": 17, "name": "joystick-right", "kind": "joystick", "led": false },
-    { "id": 18, "name": "joystick-down", "kind": "joystick", "led": false },
-    { "id": 19, "name": "joystick-left", "kind": "joystick", "led": false },
-    { "id": 20, "name": "joystick-center", "kind": "joystick", "led": false }
+    { "id": 13, "name": "encoder-ccw", "kind": "encoder", "led": false, "default_binding": "VOLUME_DOWN" },
+    { "id": 14, "name": "encoder-cw", "kind": "encoder", "led": false, "default_binding": "VOLUME_UP" },
+    { "id": 15, "name": "encoder-press", "kind": "encoder", "led": false, "default_binding": "MUTE" }
   ],
   "effects": {
     "OFF": { "id": 0, "animated": false, "period_min_ms": 0, "period_max_ms": 0, "description": "black" },

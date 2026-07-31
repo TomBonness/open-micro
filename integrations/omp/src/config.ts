@@ -5,10 +5,6 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const DIRECTIONS = ["up", "right", "down", "left", "center"] as const;
-export type Direction = (typeof DIRECTIONS)[number];
-export type PromptMap = Readonly<Record<Direction, string | false>>;
-
 export const COMMAND_LIGHTS = [
   ["command-1", 6],
   ["command-2", 7],
@@ -33,14 +29,6 @@ export const NAMED_COLORS = Object.freeze({
 });
 export type NamedColor = keyof typeof NAMED_COLORS;
 
-export const DEFAULT_PROMPTS: PromptMap = Object.freeze({
-  up: "Review the current changes for correctness and risks.",
-  right: "Run the affected checks and fix any real failures.",
-  down: "Debug the current failure and fix its root cause.",
-  left: "Refactor the current code without changing behavior.",
-  center: "Summarize the current task state and next action.",
-});
-
 export const DEFAULT_COMMAND_LIGHTS: CommandLightMap = Object.freeze({
   "command-1": false,
   "command-2": false,
@@ -51,12 +39,10 @@ export const DEFAULT_COMMAND_LIGHTS: CommandLightMap = Object.freeze({
 });
 
 export interface OpenMicroConfig {
-  prompts: PromptMap;
   commandLights: CommandLightMap;
 }
 
 export const DEFAULT_CONFIG: OpenMicroConfig = Object.freeze({
-  prompts: DEFAULT_PROMPTS,
   commandLights: DEFAULT_COMMAND_LIGHTS,
 });
 
@@ -71,30 +57,6 @@ export function parseNamedColor(value: unknown): string {
     throw new Error(`color must be one of: ${Object.keys(NAMED_COLORS).join(", ")}`);
   }
   return NAMED_COLORS[value as NamedColor];
-}
-
-function parsePrompts(value: unknown): PromptMap {
-  if (!isRecord(value)) throw new Error("joystick must be an object");
-  if (Object.keys(value).some((key) => !DIRECTIONS.includes(key as Direction))) {
-    throw new Error("configuration contains an unknown joystick direction");
-  }
-  const prompts: Record<Direction, string | false> = { ...DEFAULT_PROMPTS };
-  for (const direction of DIRECTIONS) {
-    const configured = value[direction];
-    if (configured === undefined) continue;
-    if (configured === false) {
-      prompts[direction] = false;
-    } else if (
-      typeof configured === "string"
-      && configured.trim().length > 0
-      && Buffer.byteLength(configured, "utf8") <= 4096
-    ) {
-      prompts[direction] = configured;
-    } else {
-      throw new Error(`invalid joystick.${direction}`);
-    }
-  }
-  return Object.freeze(prompts);
 }
 
 function parseCommandLights(value: unknown): CommandLightMap {
@@ -115,14 +77,11 @@ function parseCommandLights(value: unknown): CommandLightMap {
 }
 
 export function parseOpenMicroConfig(value: unknown): OpenMicroConfig {
-  if (!isRecord(value) || !isRecord(value.joystick)) {
-    throw new Error("configuration must contain a joystick object");
-  }
-  if (Object.keys(value).some((key) => key !== "joystick" && key !== "command_lights")) {
+  if (!isRecord(value)) throw new Error("configuration must be an object");
+  if (Object.keys(value).some((key) => key !== "command_lights")) {
     throw new Error("configuration contains an unknown field");
   }
   return Object.freeze({
-    prompts: parsePrompts(value.joystick),
     commandLights: value.command_lights === undefined
       ? DEFAULT_COMMAND_LIGHTS
       : parseCommandLights(value.command_lights),

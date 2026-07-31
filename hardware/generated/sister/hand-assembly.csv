@@ -1,0 +1,3 @@
+Designator,Part,MPN,Qty,Procurement route
+J2,S2B-PH-K-S(LF)(SN),S2B-PH-K-S(LF)(SN),1,LCSC C173752 loose part; hand-solder after SMT assembly
+J3,TC2030-NL footprint,TC2030-IDC-NL programming cable,1,Tag-Connect direct cable; no board connector

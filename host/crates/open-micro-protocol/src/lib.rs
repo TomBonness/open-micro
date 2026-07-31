@@ -468,7 +468,7 @@ mod tests {
         let info = Packet::new(
             MessageType::Info,
             9,
-            &[0, 1, 2, 3, 0x3f, 0, 0, 0, 21, 13, 250, 0, 120, 0],
+            &[1, 1, 2, 3, 0x3f, 0, 0, 0, 16, 13, 250, 0, 120, 0],
         )
         .unwrap()
         .info()
@@ -476,12 +476,12 @@ mod tests {
         assert_eq!(
             info,
             DeviceInfo {
-                protocol_minor: 0,
+                protocol_minor: 1,
                 firmware_major: 1,
                 firmware_minor: 2,
                 firmware_patch: 3,
                 capabilities: 0x3f,
-                control_count: 21,
+                control_count: 16,
                 led_count: 13,
                 max_usb_led_ma: 250,
                 max_battery_led_ma: 120,
@@ -516,7 +516,8 @@ mod tests {
         assert_eq!("#31C7D9".parse::<Rgb>().unwrap(), Rgb(0x31, 0xc7, 0xd9));
         assert!("31C7D9".parse::<Rgb>().is_err());
         assert_eq!(control_id("agent-6").unwrap(), 5);
-        assert!(control_id("21").is_err());
+        assert_eq!(control_id("15").unwrap(), 15);
+        assert!(control_id("16").is_err());
     }
 
     #[test]
@@ -549,11 +550,13 @@ mod tests {
     }
 
     #[test]
-    fn ipc_control_event_matches_signed_wire_width() {
+    fn ipc_control_event_matches_control_and_signed_wire_bounds() {
         let accepted = r#"{"v":1,"type":"control_event","control":14,"event":"rotate","value":32767,"selected_client_id":null}"#;
         assert!(parse_ipc_line(accepted).is_ok());
         let rejected = r#"{"v":1,"type":"control_event","control":14,"event":"rotate","value":32768,"selected_client_id":null}"#;
         assert!(parse_ipc_line(rejected).is_err());
+        let obsolete_control = r#"{"v":1,"type":"control_event","control":16,"event":"press","value":1,"selected_client_id":null}"#;
+        assert!(parse_ipc_line(obsolete_control).is_err());
     }
 
     #[test]

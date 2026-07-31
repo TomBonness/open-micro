@@ -18,6 +18,7 @@
                 &kp F18  &kp LG(LS(P)) &kp LG(P) &kp LG(LS(F)) &kp LG(GRAVE)
                 &kp SPACE &kp ENTER &om_touch 0
             >;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
         config_layer {
@@ -27,16 +28,19 @@
                 &out OUT_TOG &om_brightness (-1) &om_brightness 1 &om_effect_next 0 &studio_unlock
                 &om_bond_clear 0 &to 0 &trans
             >;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
         user_layer_2 {
             display-name = "User 2";
             bindings = <&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans>;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
         user_layer_3 {
             display-name = "User 3";
             bindings = <&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans>;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
     };
 };

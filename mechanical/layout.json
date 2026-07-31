@@ -1,103 +1,214 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "Open Micro mechanical layout",
+  "revision": "1.0-two-board-exposed-pcb",
   "units": "mm",
-  "coordinate_system": "origin at front-left enclosure corner; +x right, +y rear, +z up",
+  "coordinate_system": "origin at front-left enclosure corner and aluminum-bottom lower face; +x right, +y rear, +z up",
   "enclosure": {
     "width": 96.0,
     "depth": 96.0,
     "corner_radius": 11.0,
-    "base_height": 16.0,
-    "plate_thickness": 1.5,
-    "assembled_stack_height": 17.5,
-    "printed_wall": 1.8,
-    "printed_clearance": 0.25,
-    "cnc_wall": 1.5,
-    "cnc_clearance": 0.10,
-    "cnc_material": "6061-T6 aluminum",
-    "cnc_finish": "120-grit bead blast; clear/silver anodize",
-    "underside_logo": {
-      "source": "logo.png",
-      "sha256": "517b1a1cd7484142b92612106747dcdd06d4436571b4d28f4e5a47c34ed72e71",
-      "center": [48.0, 48.0],
-      "width": 34.0,
-      "depth": 0.45
+    "parts": {
+      "bottom": {
+        "size": [96.0, 96.0, 3.0],
+        "corner_radius": 11.0,
+        "material": "6061-T6 aluminum",
+        "process": "CNC machined",
+        "finish": "120-grit bead blast; dark clear anodize",
+        "registration_pocket_depth": 0.6,
+        "registration_radial_clearance": 0.2,
+        "underside_logo": {
+          "source": "logo.png",
+          "sha256": "517b1a1cd7484142b92612106747dcdd06d4436571b4d28f4e5a47c34ed72e71",
+          "center": [48.0, 48.0],
+          "width": 34.0,
+          "depth": 0.45
+        }
+      },
+      "side_wall": {
+        "outer_size": [95.6, 95.6],
+        "origin": [0.2, 0.2, 3.0],
+        "height": 12.4,
+        "wall_thickness": 2.0,
+        "corner_radius": 11.0,
+        "material": "neutral frosted polycarbonate",
+        "process": "injection molded or CNC machined optical-grade sheet",
+        "finish": "uniform neutral frost",
+        "lower_lip_height": 0.6,
+        "upper_lip_height": 0.6,
+        "bottom_radial_clearance": 0.2,
+        "top_pcb_radial_clearance": 0.2,
+        "removable": true,
+        "rf_transparent": true
+      },
+      "top_surface": {
+        "part": "top_control_pcb",
+        "datum": "top face",
+        "z": 17.0
+      }
+    },
+    "computed_wall_height": 12.4,
+    "computed_overall_height_before_keycaps": 17.0,
+    "maximum_overall_height_before_keycaps": 20.0
+  },
+  "z_stack": {
+    "bottom": { "z_min": 0.0, "z_max": 3.0 },
+    "bottom_to_battery_clearance": 0.5,
+    "battery": { "z_min": 3.5, "z_max": 9.0 },
+    "battery_to_sister_pcb_clearance": 0.8,
+    "sister_pcb": { "z_min": 9.8, "z_max": 11.4 },
+    "maximum_sister_component_height_above_pcb": 3.0,
+    "highest_sister_component_z": 14.4,
+    "component_to_top_pcb_clearance": 1.0,
+    "top_control_pcb": { "z_min": 15.4, "z_max": 17.0 },
+    "board_interconnect_mated_height": 4.0
+  },
+  "boards": {
+    "top": {
+      "id": "top",
+      "name": "top_control_pcb",
+      "origin": [0.0, 0.0, 15.4],
+      "size": [96.0, 96.0, 1.6],
+      "outline": { "kind": "rounded-rectangle", "corner_radius": 11.0 },
+      "layers": 4,
+      "material": "FR-4",
+      "solder_mask": "matte black both sides",
+      "silkscreen": "minimal white top",
+      "surface_finish": "ENIG",
+      "structural_top_surface": true,
+      "separate_switch_plate": false,
+      "switch_mount": "five-pin PCB-mount MX with underside hot-swap sockets",
+      "mounting_hole_diameter": 2.4,
+      "mounting_axes": [[7.0, 7.0], [89.0, 7.0], [6.0, 61.0], [80.0, 28.0]],
+      "antenna_keepout": { "origin": [54.0, 87.0, 15.4], "size": [24.0, 9.0, 1.6], "all_copper_layers": true }
+    },
+    "sister": {
+      "id": "sister",
+      "name": "sister_pcb",
+      "origin": [2.5, 2.5, 9.8],
+      "size": [91.0, 91.0, 1.6],
+      "outline": {
+        "kind": "courtyard-derived-rounded-rectangle",
+        "corner_radius": 8.5,
+        "derived_from": "placed component and perimeter-emitter courtyards",
+        "fastener_clearance_diameter": 5.0
+      },
+      "layers": 4,
+      "material": "FR-4",
+      "solder_mask": "matte black both sides",
+      "silkscreen": "white assembly markings",
+      "surface_finish": "ENIG",
+      "battery_clearance": 0.8,
+      "side_wall_minimum_clearance": 0.3,
+      "mounting_axis_clearances": [[7.0, 7.0], [89.0, 7.0], [6.0, 61.0], [80.0, 28.0]],
+      "antenna_keepout": { "origin": [54.0, 87.0, 9.8], "size": [24.0, 9.0, 1.6], "all_copper_layers": true }
     }
   },
-  "pcb": {
-    "origin": [2.25, 2.25, 10.90],
-    "size": [91.5, 91.5, 1.6],
-    "corner_radius": 8.75,
-    "antenna_keepout": { "origin": [54.0, 87.0, 0.0], "size": [24.0, 9.0, 17.5] },
-    "mounting_hole_diameter": 2.4
-  },
   "grid_centers": [19.425, 38.475, 57.525, 76.575],
-  "mx_socket": { "body_size": [16.05, 5.89], "body_offset": [0.61, -3.805], "body_corner_radius": 1.2, "height": 1.8 },
+  "mx_socket": {
+    "body_size": [16.05, 5.89],
+    "body_offset": [0.61, -3.805],
+    "body_corner_radius": 1.2,
+    "height": 1.8,
+    "mount": "underside hot-swap",
+    "switch_footprint": "five-pin PCB-mount MX"
+  },
+  "keycap_envelopes": {
+    "profile": "uniform XDA/DSA supplier envelope",
+    "material": "matte dark PBT",
+    "stem": "MX cross",
+    "height": 9.5,
+    "one_u": { "count": 11, "size": [18.5, 18.5] },
+    "two_u": { "count": 1, "size": [37.5, 18.5], "stabilizer_spacing": 23.8 }
+  },
   "controls": [
-    { "id": 0, "name": "agent-1", "kind": "mx", "pcb_center": [38.475, 19.425], "center": [38.475, 19.425], "cap": [18.0, 18.0] },
-    { "id": 1, "name": "agent-2", "kind": "mx", "pcb_center": [57.525, 19.425], "center": [57.525, 19.425], "cap": [18.0, 18.0] },
-    { "id": 2, "name": "agent-3", "kind": "mx", "pcb_center": [19.425, 38.475], "center": [19.425, 38.475], "cap": [18.0, 18.0] },
-    { "id": 3, "name": "agent-4", "kind": "mx", "pcb_center": [38.475, 38.475], "center": [38.475, 38.475], "cap": [18.0, 18.0] },
-    { "id": 4, "name": "agent-5", "kind": "mx", "pcb_center": [57.525, 38.475], "center": [57.525, 38.475], "cap": [18.0, 18.0] },
-    { "id": 5, "name": "agent-6", "kind": "mx", "pcb_center": [76.575, 38.475], "center": [76.575, 38.475], "cap": [18.0, 18.0] },
-    { "id": 6, "name": "command-1", "kind": "mx", "pcb_center": [19.425, 57.525], "center": [19.425, 57.525], "cap": [18.0, 18.0] },
-    { "id": 7, "name": "command-2", "kind": "mx", "pcb_center": [38.475, 57.525], "center": [38.475, 57.525], "cap": [18.0, 18.0] },
-    { "id": 8, "name": "command-3", "kind": "mx", "pcb_center": [57.525, 57.525], "center": [57.525, 57.525], "cap": [18.0, 18.0] },
-    { "id": 9, "name": "command-4", "kind": "mx", "pcb_center": [76.575, 57.525], "center": [76.575, 57.525], "cap": [18.0, 18.0] },
-    { "id": 10, "name": "microphone", "kind": "mx-2u", "pcb_center": [48.0, 76.575], "center": [48.0, 76.575], "cap": [37.05, 18.0], "stabilizer_spacing": 23.8, "socket_rotation_deg": 270.0 },
-    { "id": 11, "name": "command-6", "kind": "mx", "pcb_center": [76.575, 76.575], "center": [76.575, 76.575], "cap": [18.0, 18.0], "socket_rotation_deg": 270.0 },
-    { "id": 12, "name": "touch", "kind": "capacitive", "pcb_center": [19.425, 76.575], "center": [19.425, 76.575], "diameter": 14.0 },
-    { "id": 15, "name": "encoder", "kind": "encoder", "pcb_center": [19.425, 19.425], "center": [19.425, 19.425], "shaft_diameter": 6.0, "knob_diameter": 18.5 },
-    { "id": 20, "name": "joystick", "kind": "joystick", "pcb_center": [76.575, 19.425], "center": [76.575, 19.425], "cap_diameter": 15.0 }
+    { "id": 0, "reference": "SW1", "name": "agent-1", "kind": "mx", "pcb_center": [38.475, 19.425], "center": [38.475, 19.425], "cap": [18.5, 18.5] },
+    { "id": 1, "reference": "SW2", "name": "agent-2", "kind": "mx", "pcb_center": [57.525, 19.425], "center": [57.525, 19.425], "cap": [18.5, 18.5] },
+    { "id": 2, "reference": "SW3", "name": "agent-3", "kind": "mx", "pcb_center": [19.425, 38.475], "center": [19.425, 38.475], "cap": [18.5, 18.5] },
+    { "id": 3, "reference": "SW4", "name": "agent-4", "kind": "mx", "pcb_center": [38.475, 38.475], "center": [38.475, 38.475], "cap": [18.5, 18.5] },
+    { "id": 4, "reference": "SW5", "name": "agent-5", "kind": "mx", "pcb_center": [57.525, 38.475], "center": [57.525, 38.475], "cap": [18.5, 18.5] },
+    { "id": 5, "reference": "SW6", "name": "agent-6", "kind": "mx", "pcb_center": [76.575, 38.475], "center": [76.575, 38.475], "cap": [18.5, 18.5] },
+    { "id": 6, "reference": "SW7", "name": "command-1", "kind": "mx", "pcb_center": [19.425, 57.525], "center": [19.425, 57.525], "cap": [18.5, 18.5] },
+    { "id": 7, "reference": "SW8", "name": "command-2", "kind": "mx", "pcb_center": [38.475, 57.525], "center": [38.475, 57.525], "cap": [18.5, 18.5] },
+    { "id": 8, "reference": "SW9", "name": "command-3", "kind": "mx", "pcb_center": [57.525, 57.525], "center": [57.525, 57.525], "cap": [18.5, 18.5] },
+    { "id": 9, "reference": "SW10", "name": "command-4", "kind": "mx", "pcb_center": [76.575, 57.525], "center": [76.575, 57.525], "cap": [18.5, 18.5] },
+    { "id": 10, "reference": "SW11", "name": "microphone", "kind": "mx-2u", "pcb_center": [48.0, 76.575], "center": [48.0, 76.575], "cap": [37.5, 18.5], "stabilizer_spacing": 23.8, "socket_rotation_deg": 270.0 },
+    { "id": 11, "reference": "SW12", "name": "command-6", "kind": "mx", "pcb_center": [76.575, 76.575], "center": [76.575, 76.575], "cap": [18.5, 18.5], "socket_rotation_deg": 270.0 },
+    { "id": 12, "reference": "TP_TOUCH", "name": "touch", "kind": "capacitive", "pcb_center": [19.425, 76.575], "center": [19.425, 76.575], "diameter": 14.0 },
+    { "control_ids": [13, 14, 15], "reference": "ENC1", "name": "volume-encoder", "kind": "encoder", "pcb_center": [19.425, 19.425], "center": [19.425, 19.425], "shaft_diameter": 6.0, "knob_diameter": 18.0, "detents_per_revolution": 24 }
   ],
   "rgb_led_centers": [
     [38.475, 25.525], [57.525, 25.525],
     [19.425, 44.575], [38.475, 44.575], [57.525, 44.575], [76.575, 44.575],
-    [19.425, 63.625], [38.475, 63.625], [57.525, 63.625], [76.575, 63.40],
+    [19.425, 63.625], [38.475, 63.625], [57.525, 63.625], [76.575, 63.4],
     [48.0, 67.23], [76.575, 67.23], [19.425, 76.575]
   ],
+  "side_emitters": [
+    { "reference": "D14", "center": [32.0, 4.8, 10.6], "side": "front", "aim": [0, -1, 0], "logical_source": 0 },
+    { "reference": "D15", "center": [64.0, 4.8, 10.6], "side": "front", "aim": [0, -1, 0], "logical_source": 1 },
+    { "reference": "D16", "center": [91.2, 32.0, 10.6], "side": "right", "aim": [1, 0, 0], "logical_source": 5 },
+    { "reference": "D17", "center": [91.2, 64.0, 10.6], "side": "right", "aim": [1, 0, 0], "logical_source": 9 },
+    { "reference": "D18", "center": [76.8, 91.2, 10.6], "side": "rear", "aim": [0, 1, 0], "logical_source": 11 },
+    { "reference": "D19", "center": [32.0, 91.2, 10.6], "side": "rear", "aim": [0, 1, 0], "logical_source": 10 },
+    { "reference": "D20", "center": [4.8, 70.0, 10.6], "side": "left", "aim": [-1, 0, 0], "logical_source": 12 },
+    { "reference": "D21", "center": [4.8, 32.0, 10.6], "side": "left", "aim": [-1, 0, 0], "logical_source": 2 }
+  ],
   "openings": {
-    "usb_c": { "wall": "rear", "center": [48.0, 96.0, 9.2], "size": [12.0, 4.8] },
-    "power_switch": { "wall": "left", "center": [0.0, 88.0, 9.9], "size": [8.0, 3.8] },
-    "reset_pinhole": { "center": [6.0, 31.0, 0.0], "diameter": 2.0 },
-    "rf_window": { "wall": "rear", "center": [66.0, 96.0, 9.0], "size": [24.0, 14.0], "thickness": 1.0, "minimum_component_gap": 0.25, "material": "frosted polycarbonate" },
-    "touch_floor_window": { "center": [19.425, 76.575, 0.0], "diameter": 24.0, "material": "polycarbonate" }
+    "usb_c": { "part": "side_wall", "wall": "rear", "center": [48.0, 96.0, 10.6], "size": [12.0, 4.8] },
+    "power_switch": { "part": "side_wall", "wall": "left", "center": [0.0, 88.0, 10.5], "size": [8.0, 3.8] },
+    "reset_pinhole": { "part": "bottom", "center": [6.0, 31.0, 0.0], "diameter": 2.0 },
+    "touch_metal_exclusion": { "part": "bottom", "center": [19.425, 76.575, 3.0], "diameter": 24.0, "minimum_radial_clearance": 5.0 }
   },
-  "battery": { "cavity_center": [48.0, 55.0, 4.75], "part_size": [42.0, 32.0, 5.5], "part": "protected 503040 LiPo 600 mAh" },
+  "battery": {
+    "center": [48.0, 55.0, 6.25],
+    "part_size": [42.0, 32.0, 5.5],
+    "part": "protected 503040 LiPo 600 mAh",
+    "retention": "integral aluminum-bottom rails with nonconductive pad"
+  },
   "fasteners": {
     "type": "M2",
     "centers": [[7.0, 7.0], [89.0, 7.0], [6.0, 61.0], [80.0, 28.0]],
-    "printed_insert_hole": 3.2,
     "cnc_tap_drill": 1.6,
-    "plate_head_clearance": 4.2,
+    "top_pcb_head_clearance": 4.2,
+    "sister_path_clearance": 5.0,
     "screw_length": 6.0,
     "screw_head_diameter": 3.8,
     "screw_head_height": 1.7,
-    "printed_insert_depth": 4.5,
     "cnc_tap_depth": 5.0,
-    "minimum_engagement": 4.0
+    "minimum_engagement": 4.0,
+    "load_path": "top-control-pcb to threaded aluminum-bottom bosses"
   },
   "feet": { "diameter": 8.0, "height": 2.0, "centers": [[12.0, 12.0], [84.0, 12.0], [12.0, 84.0], [84.0, 84.0]] },
+  "antenna_keepout": {
+    "origin": [54.0, 87.0, 3.0],
+    "size": [24.0, 9.0, 14.0],
+    "applies_to": ["top-control-pcb all copper layers", "sister-pcb all copper layers", "fasteners", "aluminum-bottom"],
+    "rear_wall_material": "neutral frosted polycarbonate"
+  },
   "component_envelopes": [
-    { "name": "PCB", "center": [48.0, 48.0, 11.7], "size": [91.5, 91.5, 1.6] },
-    { "name": "E73 module", "center": [66.25, 85.75, 9.7], "size": [13.0, 18.0, 2.4] },
-    { "name": "USB-C receptacle", "center": [48.0, 92.5, 9.2], "size": [9.0, 7.0, 3.4] },
-    { "name": "power switch", "center": [8.0, 88.0, 9.9], "size": [7.7, 5.0, 2.0] },
-    { "name": "bottom reset switch", "center": [6.0, 31.0, 9.65], "size": [4.7, 4.7, 2.5] },
-    { "name": "USB ESD array", "center": [43.0, 83.0, 10.3], "size": [3.0, 3.0, 1.2] },
-    { "name": "battery connector", "center": [89.5, 47.5, 8.4], "size": [8.0, 5.0, 5.0] },
-    { "name": "boost output capacitor", "center": [89.0, 90.0, 13.3], "size": [3.2, 1.6, 1.6] },
-    { "name": "encoder body and travel", "center": [19.425, 19.425, 23.25], "size": [13.4, 12.5, 21.5] },
-    { "name": "joystick body and travel", "center": [76.575, 19.425, 15.0], "size": [7.5, 7.5, 5.0] },
-    { "name": "battery", "center": [48.0, 55.0, 4.75], "size": [42.0, 32.0, 5.5] }
+    { "name": "top control PCB", "board": "top", "center": [48.0, 48.0, 16.2], "size": [96.0, 96.0, 1.6] },
+    { "name": "sister PCB", "board": "sister", "center": [48.0, 48.0, 10.6], "size": [91.0, 91.0, 1.6] },
+    { "name": "E73 module", "board": "sister", "side": "bottom", "center": [66.25, 85.75, 8.6], "size": [13.0, 18.0, 2.4] },
+    { "name": "USB-C receptacle", "board": "sister", "center": [48.0, 92.5, 10.6], "size": [9.0, 7.0, 3.4] },
+    { "name": "power switch", "board": "sister", "center": [8.0, 88.0, 10.5], "size": [7.7, 5.0, 2.0] },
+    { "name": "bottom reset switch", "board": "sister", "side": "bottom", "center": [6.0, 31.0, 8.55], "size": [4.7, 4.7, 2.5] },
+    { "name": "USB ESD array", "board": "sister", "center": [43.0, 83.0, 12.0], "size": [3.0, 3.0, 1.2] },
+    { "name": "battery connector", "board": "sister", "side": "bottom", "center": [87.0, 47.5, 7.9], "size": [8.0, 5.0, 3.8] },
+    { "name": "boost output capacitor", "board": "sister", "center": [87.0, 88.0, 12.2], "size": [3.2, 1.6, 1.6] },
+    { "name": "board interconnect", "boards": ["top", "sister"], "center": [76.575, 19.425, 13.4], "size": [12.0, 5.0, 4.0] },
+    { "name": "encoder body and travel", "board": "top", "center": [19.425, 19.425, 26.95], "size": [13.4, 12.5, 19.9] },
+    { "name": "battery", "center": [48.0, 55.0, 6.25], "size": [42.0, 32.0, 5.5] }
   ],
   "clearance_checks": {
+    "registration_radial": 0.2,
+    "battery_to_bottom": 0.5,
+    "battery_to_sister_pcb": 0.8,
+    "sister_component_to_top_pcb": 1.0,
     "knob_to_keycap": 0.8,
-    "joystick_down_travel": 1.2,
-    "plate_top_to_pcb_top": 5.0,
-    "plate_bottom_to_pcb_top": 3.5,
     "touch_to_metal": 5.0,
-    "general_printed": 0.25,
-    "general_cnc": 0.10
+    "side_emitter_to_wall": 0.85,
+    "general_polycarbonate": 0.25,
+    "general_cnc": 0.1,
+    "switch_insertion_support_axes": 4
   }
 }

@@ -1,0 +1,31 @@
+Drill report for open-micro-top.kicad_pcb
+Created on 2026-07-15T00:00:00Z
+
+Copper Layer Stackup:
+    =============================================================
+    L1 :  F.Cu                      front
+    L2 :  GND plane                 in1
+    L3 :  power and slow-signal plane in2
+    L4 :  B.Cu                      back
+
+
+Drill file 'open-micro-top-PTH.drl' contains
+    plated through holes:
+    =============================================================
+    T1  0.200mm  0.0079"  (45 holes))
+    T2  0.300mm  0.0118"  (21 holes))
+    T3  1.000mm  0.0394"  (5 holes))
+    T4  3.000mm  0.1181"  (24 holes))
+
+    Total plated holes count 95
+
+
+Drill file 'open-micro-top-NPTH.drl' contains
+    unplated through holes:
+    =============================================================
+    T1  1.750mm  0.0689"  (24 holes))
+    T2  2.400mm  0.0945"  (4 holes))
+    T3  2.600mm  0.1024"  (2 holes))
+    T4  3.988mm  0.1570"  (12 holes))
+
+    Total unplated holes count 42

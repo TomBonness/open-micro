@@ -21,6 +21,9 @@ transport = (FIRMWARE / "modules/open_micro/src/open_micro_transport.c").read_te
 power = (FIRMWARE / "modules/open_micro/src/open_micro_power.c").read_text()
 header = (FIRMWARE / "modules/open_micro/include/open_micro_protocol.h").read_text()
 boot_header = (FIRMWARE / "bootloader-config/open_micro_nrf52840/board.h").read_text()
+controls = (FIRMWARE / "modules/open_micro/src/open_micro_controls.c").read_text()
+controls_binding = (FIRMWARE / "modules/open_micro/dts/bindings/open-micro,controls.yaml").read_text()
+keymap = (FIRMWARE / "config/open_micro.keymap").read_text()
 
 
 def require(value: bool, message: str) -> None:
@@ -56,8 +59,9 @@ require("partition@ec000" in board and "partition@f4000" in board,
 
 for pin in electronics["gpio"]["mx"]:
     require(gpio_fragment(pin) in overlay, f"MX pin {pin} missing from direct scan")
-for pin in electronics["gpio"]["joystick"]:
-    require(gpio_fragment(pin) in overlay, f"joystick pin {pin} missing")
+require("joystick" not in json.dumps(electronics).lower(), "obsolete joystick remains in electronics manifest")
+require("joystick" not in overlay.lower() and "joystick" not in controls_binding.lower(),
+        "obsolete joystick remains in control device tree")
 for pin in electronics["gpio"]["encoder"]:
     require(gpio_fragment(pin) in overlay, f"encoder pin {pin} missing")
 require(gpio_fragment(electronics["gpio"]["touch"]) in overlay, "touch pin differs")
@@ -69,8 +73,21 @@ for name in ("led_enable", "charger_mode0", "charger_mode1", "charger_status"):
 require('io-channels = <&adc 0>;' in board and "power-gpios" not in board,
         "always-connected P0.02/AIN0 battery divider differs")
 require("CONFIG_NFCT_PINS_AS_GPIOS=y" in config, "NFC pins are not reclaimed")
+require('hold-to-clear-ms = <5000>;' in overlay, "encoder boot bond-clear hold differs")
+require(".boot_clear = true" in controls and "zmk_ble_clear_all_bonds()" in controls,
+        "encoder power-up bond clearing is missing")
+require("C_VOL_DN" in controls and "C_VOL_UP" in controls and "C_MUTE" in controls,
+        "encoder consumer-volume fallback differs")
+require(keymap.count("sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;") == 4,
+        "encoder volume sensor binding must exist on all keymap layers")
+require("C_PLAY_PAUSE" not in controls and "JOYSTICK" not in controls,
+        "obsolete encoder or joystick fallback remains")
 
 packet_size = manifest["protocol"]["packet_size"]
+require(manifest["protocol"]["major"] == 1 and manifest["protocol"]["minor"] == 1,
+        "firmware requires protocol 1.1")
+require([item["id"] for item in manifest["controls"]] == list(range(16)),
+        "firmware controls must be exactly IDs 0 through 15")
 require(f"#define OM_PACKET_SIZE {packet_size}u" in header, "generated packet size differs")
 require(f"uint8_t payload[{manifest['protocol']['max_payload']}]" in header,
         "generated packet payload differs")
