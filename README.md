@@ -78,7 +78,7 @@ The hardware export contains independent `top/` and `sister/` manufacturing jobs
 
 ## Canonical identity
 
-The first article uses provisional USB identity `0x1209:0x4D50`, device protocol `2.0`, vendor HID report ID `5`, and BLE name `Open Micro`. The VID/PID is not an assigned production identity. Obtain an appropriate assignment before distribution and change only the canonical protocol manifest before regenerating every consumer.
+The first article uses provisional USB identity `0x1209:0x4D50`, device protocol `1.1`, vendor HID report ID `5`, and BLE name `Open Micro`. The VID/PID is not an assigned production identity. Obtain an appropriate assignment before distribution and change only the canonical protocol manifest before regenerating every consumer.
 
 ## Licenses
 
