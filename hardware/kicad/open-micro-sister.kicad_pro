@@ -488,7 +488,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "open-micro.kicad_pro",
+    "filename": "open-micro-sister.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -643,9 +643,9 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "open-micro.kicad_sch",
-        "name": "open-micro",
-        "uuid": "b4c8c8c5-c7a6-56e5-a765-d16d684ed8e4"
+        "filename": "open-micro-sister.kicad_sch",
+        "name": "open-micro-sister",
+        "uuid": "162880f2-c8f3-5062-bd3a-71ed1b927739"
       }
     ],
     "used_designators": "",
@@ -653,8 +653,8 @@
   },
   "sheets": [
     [
-      "b4c8c8c5-c7a6-56e5-a765-d16d684ed8e4",
-      "open-micro"
+      "162880f2-c8f3-5062-bd3a-71ed1b927739",
+      "open-micro-sister"
     ]
   ],
   "text_variables": {

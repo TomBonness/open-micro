@@ -1091,6 +1091,23 @@ def assembly_files(board_id: str) -> tuple[str, str, str]:
     )
 
 
+def native_project(board_id: str) -> str:
+    """Render board-specific KiCad project metadata from the shared settings template."""
+    stem = f"open-micro-{board_id}"
+    root_uuid = uid(f"schematic-root-{board_id}")
+    project = json.loads((KICAD / "project-template.kicad_pro").read_text())
+    project["meta"]["filename"] = f"{stem}.kicad_pro"
+    project["schematic"]["top_level_sheets"] = [
+        {
+            "filename": f"{stem}.kicad_sch",
+            "name": stem,
+            "uuid": root_uuid,
+        }
+    ]
+    project["sheets"] = [[root_uuid, stem]]
+    return json.dumps(project, indent=2) + "\n"
+
+
 def outputs() -> dict[Path,str]:
     top_board = pcb("top")
     sister_board = pcb("sister")
@@ -1113,7 +1130,8 @@ def outputs() -> dict[Path,str]:
         ],
         ["Item", "Part", "Qty", "Buy", "Supplier", "Critical check"],
     )
-    project_text = (KICAD / "project-template.kicad_pro").read_text()
+    top_project = native_project("top")
+    sister_project = native_project("sister")
     interface = {
         "format": "open-micro-electronics-release-v3",
         "kicad": "10.x",
@@ -1139,10 +1157,10 @@ def outputs() -> dict[Path,str]:
     result = {
         KICAD / "open-micro-top.kicad_pcb": top_board,
         KICAD / "open-micro-top.kicad_sch": top_schematic,
-        KICAD / "open-micro-top.kicad_pro": project_text,
+        KICAD / "open-micro-top.kicad_pro": top_project,
         KICAD / "open-micro-sister.kicad_pcb": sister_board,
         KICAD / "open-micro-sister.kicad_sch": sister_schematic,
-        KICAD / "open-micro-sister.kicad_pro": project_text,
+        KICAD / "open-micro-sister.kicad_pro": sister_project,
         KICAD / "OpenMicro.kicad_sym": native_schematic_library(sister_schematic),
         KICAD / "sym-lib-table": sym_table,
         **{LIB / name: text for name, text in footprint_sources.items()},

@@ -46,11 +46,6 @@ def generate(output: Path) -> None:
             "total_count": spec["one_u"]["count"] + spec["two_u"]["count"],
         },
         "reference_step": "reference/vendor-keycap-fit-envelopes.step",
-        "fit_reference": {
-            "path": "mechanical/keycaps/fit.json",
-            "status": "non-production historical MX stem coupon data",
-            "note": "Do not use the historical fit data to generate production keycaps.",
-        },
         "qualification": [
             "Buy one uniform-profile 11 × 1U plus 1 × 2U MX-compatible set.",
             "Verify 18.5 mm 1U and 37.5 mm 2U maximum plan envelopes.",

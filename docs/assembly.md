@@ -57,7 +57,7 @@ Procure:
 - one vendor-made uniform-profile XDA/DSA-compatible set: eleven 1U caps and one 2U cap, matte dark PBT, MX stems, 23.8 mm 2U stabilizer spacing;
 - one PCB-mount 2U stabilizer, one protected 503040 600 mAh LiPo, four M2 × 6 mm screws, and four 8 × 2 mm silicone feet.
 
-Repository CAD must not be used to print production keycaps. The historical `mechanical/keycaps/fit.json` data is non-production coupon evidence only.
+Repository CAD provides non-printable external fit envelopes only; production keycaps are vendor-procured parts.
 
 ## Incoming inspection
 

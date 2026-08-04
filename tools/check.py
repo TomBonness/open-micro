@@ -41,14 +41,16 @@ def main() -> int:
     run([sys.executable, "hardware/check.py"])
     with tempfile.TemporaryDirectory(prefix="open-micro-electronics-") as temporary:
         reports = Path(temporary)
-        run([
-            args.kicad_cli, "sch", "erc", "--exit-code-violations",
-            "-o", str(reports / "erc.rpt"), "hardware/kicad/open-micro.kicad_sch",
-        ])
-        run([
-            args.kicad_cli, "pcb", "drc", "--refill-zones", "--exit-code-violations",
-            "-o", str(reports / "drc.rpt"), "hardware/kicad/open-micro.kicad_pcb",
-        ])
+        for board_id in ("top", "sister"):
+            stem = f"open-micro-{board_id}"
+            run([
+                args.kicad_cli, "sch", "erc", "--exit-code-violations",
+                "-o", str(reports / f"{stem}-erc.rpt"), f"hardware/kicad/{stem}.kicad_sch",
+            ])
+            run([
+                args.kicad_cli, "pcb", "drc", "--refill-zones", "--exit-code-violations",
+                "-o", str(reports / f"{stem}-drc.rpt"), f"hardware/kicad/{stem}.kicad_pcb",
+            ])
     run([sys.executable, "firmware/check.py"])
     run(["cargo", "fmt", "--all", "--", "--check"], cwd=ROOT / "host")
     run(["cargo", "test", "--locked", "--workspace"], cwd=ROOT / "host")

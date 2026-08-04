@@ -4,13 +4,6 @@ Open Micro is an original project. Product names, component part numbers, suppli
 identifiers, and trademarks are used only to identify compatible parts and factual
 engineering references; their owners do not endorse this project.
 
-Lucide Icons
-------------
-The 32 SVG sources under mechanical/keycaps/icons/src are pinned derivatives from
-Lucide commit b442632ee6fe6250bf24fef026e44244a33812c9. They remain under the ISC
-license and copyright notices in mechanical/keycaps/icons/LICENSE-ISC.txt. Exact
-source URLs and SHA-256 digests are in mechanical/keycaps/icons/icons.lock.json.
-
 KiCad libraries
 ---------------
 The editable KiCad sources reference standard KiCad symbol and footprint library
